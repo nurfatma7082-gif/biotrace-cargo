@@ -1,0 +1,880 @@
+@extends('layouts.app', ['title' => 'Dashboard Operasional'])
+
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- 1. TOP HERO BANNER: Operasi Rantai Dingin Medis (Tetap di Atas, Tema Cerah) -->
+    <section class="relative overflow-hidden rounded-[28px] border-2 border-white shadow-xl shadow-rose-200/50 bg-white/85 backdrop-blur-xl">
+        <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Operasi Rantai Dingin Medis" class="absolute inset-0 w-full h-full object-cover opacity-25">
+        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/95 via-amber-50/85 to-emerald-50/85"></div>
+
+        <div class="relative p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Pusat Komando Telemetri Medis Global</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                    Operasi Rantai Dingin Medis
+                </h1>
+                <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+                    Pemantauan suhu spesimen klinis secara real-time, pelacakan GPS rute lintas benua, konversi valas transaksi global, serta cuaca &amp; berita kesehatan terkini.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('shipments.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
+                    <span>Daftar Manifes</span>
+                </a>
+                @if(!Auth::user()->isCustomer())
+                <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Registrasi Pengiriman Baru</span>
+                </a>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. KPI CARDS ROW (4 Kolom Cerah & Mencolok) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-rose-400 to-pink-500 text-white shadow-lg shadow-rose-200/70 border border-rose-200 flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-rose-50">Total Dipantau</p>
+                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $totalShipments }}</p>
+                <p class="text-xs text-rose-50/90 mt-1">Koridor klinis global</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="boxes" class="w-6 h-6 text-white"></i>
+            </div>
+        </div>
+
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-200/70 border border-emerald-200 flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-50">Berjalan Aktif</p>
+                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $inTransitCount }}</p>
+                <p class="text-xs text-emerald-50/90 mt-1">Telemetry sensor live</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="plane-takeoff" class="w-6 h-6 text-white"></i>
+            </div>
+        </div>
+
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-200/70 border border-amber-200 flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-50">Pengiriman Tertunda</p>
+                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $delayedCount }}</p>
+                <p class="text-xs text-amber-50/95 mt-1">{{ $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0 }}% dari total volume</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="clock-alert" class="w-6 h-6 text-white"></i>
+            </div>
+        </div>
+
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-lg shadow-violet-200/70 border border-violet-200 flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-violet-50">Pengecualian Terbuka</p>
+                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $openExceptionsCount }}</p>
+                <p class="text-xs text-violet-50/90 mt-1">Butuh mitigasi segera</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. LIVE TRACKING MAP + ACTIVE SHIPMENT TELEMETRY PANEL -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Map (8 cols) -->
+        <div class="lg:col-span-8 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white shadow-xl shadow-rose-100/70 overflow-hidden flex flex-col">
+            <div class="px-6 py-4 border-b border-rose-100 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center">
+                        <i data-lucide="radar" class="w-5 h-5 text-rose-500"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
+                            <span>Peta Live Tracking Koridor Global</span>
+                            <span id="mapApiStatus" class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                Menghubungkan API...
+                            </span>
+                        </h2>
+                        <p class="text-xs text-slate-600">Rute aktual pengiriman spesimen, beacon hub transit, dan posisi armada real-time</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="loadLiveTracking(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Sync API</span>
+                    </button>
+                    <button id="toggleLiveAnimBtn" onclick="toggleLiveSimulation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-200 transition">
+                        <i data-lucide="radio" class="w-3.5 h-3.5 animate-pulse"></i>
+                        <span id="liveAnimLabel">Simulasi Live: ON</span>
+                    </button>
+                    <button onclick="fitAllRoutes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[410px]">
+                <div id="map" class="w-full h-[420px] z-10 bg-rose-50"></div>
+
+                <!-- Map Legend & Live Coord Overlay -->
+                <div class="absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="pointer-events-auto px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-rose-200 text-[11px] flex flex-wrap items-center gap-3 text-slate-700 font-semibold shadow-md">
+                        <span class="inline-flex items-center gap-1 text-amber-700 font-bold">
+                            <i data-lucide="plane" class="w-3.5 h-3.5"></i> Udara
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                            <i data-lucide="truck" class="w-3.5 h-3.5"></i> Darat
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-violet-700 font-bold">
+                            <i data-lucide="ship" class="w-3.5 h-3.5"></i> Air / Laut
+                        </span>
+                        <span class="text-slate-300">|</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Transit</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Alert</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Selesai</span>
+                    </div>
+                    <div id="mapLiveTicker" class="pointer-events-auto px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-[11px] font-mono font-bold text-emerald-700 shadow-md">
+                        Memuat koordinat GPS...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Fleet Sidebar Panel (4 cols) -->
+        <div class="lg:col-span-4 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white shadow-xl shadow-rose-100/70 flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between bg-gradient-to-r from-violet-50 via-rose-50 to-amber-50">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="navigation" class="w-4 h-4 text-rose-500"></i>
+                    <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Armada &amp; Beacon Aktif</h2>
+                </div>
+                <span class="text-[11px] font-mono font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-lg">{{ $activeShipments->count() }} Unit</span>
+            </div>
+
+            <div class="p-4 space-y-3 overflow-y-auto max-h-[420px]">
+                @forelse($activeShipments as $ship)
+                @php
+                    $latestEv = $ship->latestTrackingEvent;
+                    $isAlert = $ship->is_delayed || $ship->openExceptions->count() > 0 || $ship->status === 'CUSTOMS_HOLD';
+                    $mode = $ship->transport_mode ?? 'air';
+                    $modeLabel = $mode === 'land' ? 'Darat' : ($mode === 'sea' ? 'Air / Laut' : 'Udara');
+                    $modeIcon = $mode === 'land' ? 'truck' : ($mode === 'sea' ? 'ship' : 'plane');
+                @endphp
+                <div class="p-3.5 rounded-2xl {{ $isAlert ? 'bg-rose-50/90 border-rose-200' : 'bg-emerald-50/70 border-emerald-200/80' }} hover:shadow-md border transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="focusShipmentOnMap('{{ $ship->shipment_number }}')" class="text-sm font-extrabold text-slate-900 hover:text-rose-600 font-mono flex items-center gap-1.5">
+                            <span class="w-6 h-6 rounded-lg bg-white border border-rose-200 flex items-center justify-center text-rose-500">
+                                <i data-lucide="{{ $modeIcon }}" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span>{{ $ship->shipment_number }}</span>
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/90 text-slate-700 border border-slate-200">{{ $modeLabel }}</span>
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase {{ $ship->status === 'DELIVERED' ? 'bg-emerald-100 text-emerald-700' : ($isAlert ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800') }}">
+                                {{ str_replace('_', ' ', $ship->status) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-bold text-slate-800 mt-1.5 truncate">
+                        {{ $ship->items->first()?->specimen_type ?? 'Spesimen Medis' }}
+                    </p>
+
+                    <div class="mt-2 flex items-center justify-between text-[11px] text-slate-600">
+                        <span class="truncate">{{ $ship->origin?->city }} → {{ $ship->destination?->city }}</span>
+                        <span class="font-mono font-extrabold {{ ($latestEv?->recorded_temp_celsius ?? -80) > -65 && $ship->storage_temp === 'DRY_ICE' ? 'text-rose-600' : 'text-emerald-700' }}">
+                            {{ $latestEv?->recorded_temp_celsius !== null ? $latestEv->recorded_temp_celsius . '°C' : $ship->storage_temp }}
+                        </span>
+                    </div>
+
+                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                        <button onclick="focusShipmentOnMap('{{ $ship->shipment_number }}')" class="text-rose-600 hover:text-rose-800 font-bold inline-flex items-center gap-1">
+                            <i data-lucide="crosshair" class="w-3 h-3"></i> Lacak di Peta
+                        </button>
+                        <a href="{{ route('shipments.show', $ship) }}" class="text-slate-600 hover:text-slate-900 font-bold inline-flex items-center gap-1">
+                            <span>Detail</span> <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+                @empty
+                <div class="text-center py-8 text-slate-500 text-sm">Belum ada pengiriman aktif.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. KONVERTER VALAS REAL-TIME (IDR <-> MATA UANG NEGARA LAIN) + CUACA HUB -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Real-Time Currency Converter (5 cols) -->
+        <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-rose-50/95 via-white/95 to-amber-50/95 backdrop-blur-xl border-2 border-white p-6 shadow-xl shadow-rose-100/70 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center text-white shadow-md">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Konverter Valas Real-Time</h2>
+                            <p class="text-xs text-slate-600">Tukar Rupiah (IDR) dengan mata uang global via API</p>
+                        </div>
+                    </div>
+                    <button onclick="refreshLiveRatesNow()" id="btnRefreshFx" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 text-[11px] font-bold text-emerald-800 transition">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Live Sync</span>
+                    </button>
+                </div>
+
+                <!-- Amount Input + Presets -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-rose-600 mb-1">Nominal Uang</label>
+                        <input id="fxAmountInput" type="number" min="0" step="any" value="1000000"
+                            oninput="calculateCurrencyConversion()"
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 font-mono text-base font-extrabold focus:border-rose-400 outline-none shadow-sm">
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" onclick="setFxAmount(100000)" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-[11px] font-mono font-bold text-rose-700">100 Rb</button>
+                            <button type="button" onclick="setFxAmount(1000000)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-mono font-bold text-amber-800">1 Jt</button>
+                            <button type="button" onclick="setFxAmount(10000000)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-[11px] font-mono font-bold text-emerald-700">10 Jt</button>
+                            <button type="button" onclick="setFxAmount(100)" class="px-2.5 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-[11px] font-mono font-bold text-violet-700">100</button>
+                        </div>
+                    </div>
+
+                    <!-- From / Swap / To -->
+                    <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-end">
+                        <div class="sm:col-span-5">
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Dari Mata Uang</label>
+                            <select id="fxFromSelect" onchange="calculateCurrencyConversion()"
+                                class="w-full px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
+                                @foreach($fxData['items'] ?? [] as $fx)
+                                    <option value="{{ $fx['code'] }}" {{ $fx['code'] === 'IDR' ? 'selected' : '' }}>
+                                        {{ $fx['code'] }} — {{ $fx['name'] }} ({{ $fx['country'] }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-1 flex justify-center">
+                            <button type="button" onclick="swapFxCurrencies()" title="Tukar Mata Uang"
+                                class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 hover:brightness-105 text-white flex items-center justify-center shadow transition">
+                                <i data-lucide="repeat" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="sm:col-span-5">
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Ke Mata Uang</label>
+                            <select id="fxToSelect" onchange="calculateCurrencyConversion()"
+                                class="w-full px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
+                                @foreach($fxData['items'] ?? [] as $fx)
+                                    <option value="{{ $fx['code'] }}" {{ $fx['code'] === 'USD' ? 'selected' : '' }}>
+                                        {{ $fx['code'] }} — {{ $fx['name'] }} ({{ $fx['country'] }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Result Box -->
+            <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] text-slate-600 font-semibold">
+                    <span>Hasil Konversi Real-Time</span>
+                    <span id="fxConverterMeta" class="font-mono text-emerald-700 font-bold">
+                        {{ ($fxData['source'] ?? '') === 'LIVE_API' ? 'LIVE API' : 'SYNC' }} • {{ $fxData['updated_at'] ?? '--:--' }} WIB
+                    </span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <span id="fxResultValue" class="text-2xl font-extrabold text-emerald-700 font-mono">--</span>
+                    <span id="fxResultCode" class="text-sm font-extrabold text-slate-800">USD</span>
+                </div>
+                <p id="fxUnitRateText" class="text-[11px] font-mono text-slate-600">Memuat kurs per unit...</p>
+            </div>
+        </div>
+
+        <!-- Weather Hubs (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+            <div class="rounded-3xl bg-gradient-to-br from-emerald-50/95 via-white/95 to-violet-50/95 backdrop-blur-xl border-2 border-white p-6 shadow-xl shadow-emerald-100/70">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center">
+                            <i data-lucide="cloud-sun" class="w-5 h-5 text-amber-500"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Cuaca Hub Transit Udara Utama</h2>
+                            <p class="text-xs text-slate-600">Sinkronisasi real-time Open-Meteo untuk keamanan rute kargo medis</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-[11px] font-mono font-bold text-emerald-700 border border-emerald-200">Open-Meteo Live</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    @foreach($weatherHubs as $city => $w)
+                    <div class="p-4 rounded-2xl bg-white/90 hover:bg-white border border-emerald-200/70 flex items-center justify-between shadow-sm transition">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">{{ $city }} Air Hub</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-2xl font-extrabold text-slate-900 font-mono">{{ $w['temperature_celsius'] ?? '--' }}°C</span>
+                                <span class="text-xs text-emerald-700 font-bold">{{ $w['condition_label'] ?? 'Stabil' }}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1 font-mono">
+                                Kelembaban {{ $w['humidity_pct'] ?? '--' }}% • Angin {{ $w['wind_speed_kmh'] ?? '--' }} km/j
+                            </p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-100 to-rose-100 border border-amber-200 flex items-center justify-center">
+                            <i data-lucide="{{ $w['icon_name'] ?? 'cloud-sun' }}" class="w-6 h-6 text-amber-500"></i>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Medical Cold-Chain Photographic Showcase (Warm Bright Editions) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+                    <img src="{{ asset('images/cryo-pastel.jpg') }}" alt="Cryogenic LN2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 font-mono">-196°C LN2 Vapor</span>
+                        <p class="text-xs font-extrabold text-white">Kriogenik Sel Punca &amp; CAR-T</p>
+                    </div>
+                </div>
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+                    <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Dry Ice Biopsy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-200 font-mono">-80°C Dry Ice</span>
+                        <p class="text-xs font-extrabold text-white">Biopsi Tumor &amp; Sampel RNA</p>
+                    </div>
+                </div>
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+                    <img src="{{ asset('images/logistics-air-warm.jpg') }}" alt="Air Cargo Warm" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200 font-mono">2°C – 8°C Chilled</span>
+                        <p class="text-xs font-extrabold text-white">Kargo Udara &amp; Uji Klinis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. CHART SUHU & LOG TELEMETRI TERBARU -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-6 shadow-xl shadow-violet-100/70">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Distribusi Suhu Penyimpanan</h2>
+                    <p class="text-xs text-slate-600">Proporsi kelas termal pengiriman aktif</p>
+                </div>
+                <i data-lucide="thermometer-snowflake" class="w-5 h-5 text-violet-500"></i>
+            </div>
+            <div class="h-52 flex items-center justify-center">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-6 shadow-xl shadow-rose-100/70">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Log Sensor &amp; Telemetri Terbaru</h2>
+                    <p class="text-xs text-slate-600">Rekaman suhu dan perpindahan titik kontrol terakhir</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-[11px] font-mono font-bold text-emerald-700 border border-emerald-200">Audit Chain</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
+                @foreach($recentEvents as $ev)
+                <div class="p-3 rounded-2xl bg-gradient-to-r from-rose-50/80 to-amber-50/70 border border-rose-100 flex items-center justify-between gap-3 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-slate-900 truncate">
+                            {{ $ev->shipment?->shipment_number }} • {{ str_replace('_', ' ', $ev->event_type) }}
+                        </p>
+                        <p class="text-[11px] text-slate-600 truncate">{{ $ev->location?->facility_name ?? 'Transit Hub' }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="font-mono font-extrabold text-rose-600">{{ $ev->recorded_temp_celsius !== null ? $ev->recorded_temp_celsius . '°C' : '--' }}</span>
+                        <span class="block text-[10px] text-slate-500">{{ $ev->event_time?->diffForHumans() }}</span>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. BERITA GLOBAL MEDIS & INTELIJEN COLD-CHAIN (LIVE RSS + REFRESH) -->
+    <section class="rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-6 sm:p-7 shadow-xl shadow-rose-100/70">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center shadow-md">
+                    <i data-lucide="newspaper" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Berita Kesehatan Global &amp; Medis Terkini</h2>
+                    <p class="text-xs text-slate-600">Feed RSS real-time BBC Health &amp; Berita Medis Indonesia — diperbarui otomatis setiap kali dibuka</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="newsSyncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span>Live Feed Aktif</span>
+                </span>
+                <button onclick="refreshLiveNews(true)" id="btnRefreshNews" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 text-xs font-bold text-emerald-800 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Perbarui Berita</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="globalNewsContainer" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            @php
+                $featuredNews = $globalNews[0] ?? null;
+                $secondaryNews = array_slice($globalNews, 1, 4);
+            @endphp
+
+            @if($featuredNews)
+            <article class="lg:col-span-6 relative rounded-2xl overflow-hidden border border-rose-200 shadow-lg group min-h-[320px] flex flex-col justify-end">
+                <img src="{{ asset($featuredNews['image']) }}" alt="{{ $featuredNews['title'] }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"></div>
+                <div class="relative p-6 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-400 text-white">{{ $featuredNews['category'] }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white">{{ $featuredNews['source'] }}</span>
+                        <span class="text-[11px] text-amber-200 font-mono">{{ $featuredNews['published_at'] }}</span>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white leading-snug">{{ $featuredNews['title'] }}</h3>
+                    <p class="text-xs text-slate-100 leading-relaxed">{{ $featuredNews['summary'] }}</p>
+                    <div class="pt-1">
+                        <a href="{{ $featuredNews['url'] }}" @if($featuredNews['is_live']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-white transition">
+                            <span>Baca Laporan Lengkap</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            @endif
+
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach($secondaryNews as $news)
+                <article class="rounded-2xl bg-gradient-to-br from-rose-50/70 to-amber-50/60 hover:from-rose-50 hover:to-amber-50 border border-rose-200/70 overflow-hidden flex flex-col transition group shadow-sm">
+                    <div class="relative h-32 overflow-hidden">
+                        <img src="{{ asset($news['image']) }}" alt="{{ $news['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-2.5 left-2.5">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 text-rose-600 border border-rose-200">
+                                {{ $news['category'] }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono mb-1">
+                                <span class="font-bold text-emerald-700">{{ $news['source'] }}</span>
+                                <span>{{ $news['published_at'] }}</span>
+                            </div>
+                            <h4 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">{{ $news['title'] }}</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">{{ $news['summary'] }}</p>
+                        </div>
+                        <a href="{{ $news['url'] }}" @if($news['is_live']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-800 mt-1">
+                            <span>Buka Berita</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@push('scripts')
+<script>
+    const map = L.map('map', { zoomControl: true }).setView([15, 65], 3);
+    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+    });
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+    });
+    osmLayer.addTo(map);
+    L.control.layers({ 'Peta Standar (OSM)': osmLayer, 'Satelit Global': satLayer }).addTo(map);
+
+    setTimeout(() => map.invalidateSize(), 350);
+    window.addEventListener('resize', () => map.invalidateSize());
+
+    const routeLayers = L.layerGroup().addTo(map);
+    const liveVehicles = {};
+    const shipmentBounds = [];
+    let liveSimEnabled = true;
+
+    function statusColor(item) {
+        if (item.status === 'DELIVERED') return '#10b981';
+        if (item.is_delayed || item.open_exceptions > 0 || item.status === 'CUSTOMS_HOLD') return '#f43f5e';
+        return '#f59e0b';
+    }
+
+    function modeMeta(mode) {
+        if (mode === 'land') {
+            return {
+                label: 'Darat (Truk Medis)',
+                dash: null,
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+            };
+        }
+        if (mode === 'sea') {
+            return {
+                label: 'Air / Laut (Kapal Reefer)',
+                dash: '3, 7',
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg>'
+            };
+        }
+        return {
+            label: 'Udara (Pesawat Kargo)',
+            dash: '7, 6',
+            svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>'
+        };
+    }
+
+    function createBeaconIcon(mode, color) {
+        const meta = modeMeta(mode);
+        return L.divIcon({
+            className: 'custom-beacon-marker',
+            html: `
+                <div style="position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">
+                    <span class="beacon-ring" style="position:absolute;inset:0;border-radius:9999px;background:${color};opacity:0.4;"></span>
+                    <span style="position:relative;width:30px;height:30px;border-radius:9999px;background:${color};border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
+                        ${meta.svg}
+                    </span>
+                </div>
+            `,
+            iconSize: [36, 36],
+            iconAnchor: [18, 18],
+        });
+    }
+
+    function buildPopupHtml(item) {
+        const tempDisplay = item.recorded_temp !== null ? `${item.recorded_temp}°C` : item.storage_temp;
+        const meta = modeMeta(item.transport_mode);
+        return `
+            <div style="min-width:230px;font-family:'Plus Jakarta Sans',sans-serif;">
+                <div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:2px;">${item.shipment_number}</div>
+                <div style="font-size:11px;color:#e11d48;font-weight:700;margin-bottom:6px;">${meta.label} • ${tempDisplay}</div>
+                <div style="font-size:11px;color:#334155;margin-bottom:4px;"><strong>Status:</strong> ${item.status.replace(/_/g, ' ')}</div>
+                <div style="font-size:11px;color:#334155;margin-bottom:4px;"><strong>Spesimen:</strong> ${item.specimen}</div>
+                <div style="font-size:11px;color:#475569;margin-bottom:4px;"><strong>Rute:</strong> ${item.origin_city} → ${item.destination_city}</div>
+                <div style="font-size:11px;color:#64748b;margin-bottom:6px;">${item.location_name} (${item.event_time})</div>
+                <a href="${item.detail_url}" style="display:inline-block;padding:4px 10px;background:#f43f5e;color:#fff;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">Lihat Detail</a>
+            </div>
+        `;
+    }
+
+    async function loadLiveTracking(manual = false) {
+        const statusEl = document.getElementById('mapApiStatus');
+        const tickerEl = document.getElementById('mapLiveTicker');
+        if (manual && statusEl) statusEl.textContent = 'Menyinkronkan API...';
+
+        try {
+            const res = await fetch('{{ url("api/shipments/tracking/latest") }}', { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            routeLayers.clearLayers();
+            shipmentBounds.length = 0;
+
+            data.forEach(item => {
+                const color = statusColor(item);
+                const meta = modeMeta(item.transport_mode);
+
+                if (Array.isArray(item.waypoints) && item.waypoints.length >= 2) {
+                    L.polyline(item.waypoints, {
+                        color: color,
+                        weight: 3.5,
+                        opacity: 0.85,
+                        dashArray: item.status === 'DELIVERED' ? null : meta.dash,
+                    }).addTo(routeLayers);
+
+                    const startPt = item.waypoints[0];
+                    const endPt = item.waypoints[item.waypoints.length - 1];
+                    L.circleMarker(startPt, { radius: 4, color: '#fff', fillColor: '#f59e0b', fillOpacity: 1, weight: 1.5 }).addTo(routeLayers);
+                    L.circleMarker(endPt, { radius: 4, color: '#fff', fillColor: '#10b981', fillOpacity: 1, weight: 1.5 }).addTo(routeLayers);
+
+                    item.waypoints.forEach(pt => shipmentBounds.push(pt));
+                } else {
+                    shipmentBounds.push([item.lat, item.lng]);
+                }
+
+                const marker = L.marker([item.lat, item.lng], {
+                    icon: createBeaconIcon(item.transport_mode, color)
+                }).addTo(routeLayers);
+
+                marker.bindPopup(buildPopupHtml(item));
+
+                liveVehicles[item.shipment_number] = {
+                    marker,
+                    item,
+                    progress: 0.45,
+                };
+            });
+
+            if (statusEl) {
+                const nowTime = new Date().toLocaleTimeString('id-ID', { hour12: false });
+                statusEl.textContent = `API Live • ${data.length} Rute (${nowTime})`;
+            }
+            if (tickerEl && data.length > 0) {
+                const first = data[0];
+                tickerEl.textContent = `GPS ${first.shipment_number}: ${Number(first.lat).toFixed(4)}, ${Number(first.lng).toFixed(4)} (${first.origin_city}→${first.destination_city})`;
+            }
+
+            if (shipmentBounds.length > 0 && !window._mapFittedOnce) {
+                map.fitBounds(shipmentBounds, { padding: [35, 35], maxZoom: 6 });
+                window._mapFittedOnce = true;
+            }
+        } catch (err) {
+            if (statusEl) statusEl.textContent = 'API Gangguan';
+            console.error('Tracking API error:', err);
+        }
+    }
+
+    setInterval(() => {
+        if (!liveSimEnabled) return;
+        const keys = Object.keys(liveVehicles);
+        keys.forEach((k, i) => {
+            const v = liveVehicles[k];
+            const pts = v.item.waypoints;
+            if (!pts || pts.length < 2 || v.item.status === 'DELIVERED' || v.item.status === 'CUSTOMS_HOLD') return;
+
+            v.progress += 0.015;
+            if (v.progress > 1) v.progress = 0.05;
+
+            const segCount = pts.length - 1;
+            const scaled = v.progress * segCount;
+            const idx = Math.min(Math.floor(scaled), segCount - 1);
+            const t = scaled - idx;
+
+            const lat = pts[idx][0] + (pts[idx + 1][0] - pts[idx][0]) * t;
+            const lng = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * t;
+            v.marker.setLatLng([lat, lng]);
+
+            if (i === 0) {
+                const tickerEl = document.getElementById('mapLiveTicker');
+                if (tickerEl) {
+                    tickerEl.textContent = `GPS ${v.item.shipment_number}: ${lat.toFixed(4)}, ${lng.toFixed(4)} • ${v.item.recorded_temp ?? v.item.storage_temp}°C`;
+                }
+            }
+        });
+    }, 1000);
+
+    function toggleLiveSimulation() {
+        liveSimEnabled = !liveSimEnabled;
+        const label = document.getElementById('liveAnimLabel');
+        if (label) label.textContent = liveSimEnabled ? 'Simulasi Live: ON' : 'Simulasi Live: PAUSED';
+    }
+
+    function focusShipmentOnMap(shipmentNumber) {
+        const entry = liveVehicles[shipmentNumber];
+        if (!entry) return;
+        const pos = entry.marker.getLatLng();
+        map.flyTo([pos.lat, pos.lng], 6, { duration: 1.0 });
+        entry.marker.openPopup();
+    }
+
+    function fitAllRoutes() {
+        if (shipmentBounds.length > 0) {
+            map.fitBounds(shipmentBounds, { padding: [35, 35], maxZoom: 6 });
+        }
+    }
+
+    loadLiveTracking();
+    setInterval(() => loadLiveTracking(false), 30000);
+
+    // Currency Converter
+    let fxRatesMap = @json(collect($fxData['items'] ?? [])->keyBy('code'));
+
+    function setFxAmount(val) {
+        const input = document.getElementById('fxAmountInput');
+        if (input) {
+            input.value = val;
+            calculateCurrencyConversion();
+        }
+    }
+
+    function swapFxCurrencies() {
+        const fromSel = document.getElementById('fxFromSelect');
+        const toSel = document.getElementById('fxToSelect');
+        if (!fromSel || !toSel) return;
+        const tmp = fromSel.value;
+        fromSel.value = toSel.value;
+        toSel.value = tmp;
+        calculateCurrencyConversion();
+    }
+
+    function calculateCurrencyConversion() {
+        const amount = parseFloat(document.getElementById('fxAmountInput')?.value || '0') || 0;
+        const fromCode = document.getElementById('fxFromSelect')?.value || 'IDR';
+        const toCode = document.getElementById('fxToSelect')?.value || 'USD';
+
+        const fromItem = fxRatesMap[fromCode];
+        const toItem = fxRatesMap[toCode];
+        if (!fromItem || !toItem) return;
+
+        const fromUsdRate = Number(fromItem.usd_rate);
+        const toUsdRate = Number(toItem.usd_rate);
+        if (fromUsdRate <= 0 || toUsdRate <= 0) return;
+
+        const converted = (amount / fromUsdRate) * toUsdRate;
+        const unitRate = toUsdRate / fromUsdRate;
+
+        const resEl = document.getElementById('fxResultValue');
+        const codeEl = document.getElementById('fxResultCode');
+        const unitEl = document.getElementById('fxUnitRateText');
+
+        const isIdrOrBig = toCode === 'IDR' || toCode === 'KRW' || toCode === 'JPY';
+        const formattedResult = new Intl.NumberFormat('id-ID', {
+            minimumFractionDigits: isIdrOrBig ? 0 : 2,
+            maximumFractionDigits: isIdrOrBig ? 2 : 4,
+        }).format(converted);
+
+        const formattedUnit = new Intl.NumberFormat('id-ID', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 6,
+        }).format(unitRate);
+
+        if (resEl) resEl.textContent = (toCode === 'IDR' ? 'Rp ' : '') + formattedResult;
+        if (codeEl) codeEl.textContent = toCode;
+        if (unitEl) unitEl.textContent = `1 ${fromCode} = ${formattedUnit} ${toCode} (Kurs Real-Time)`;
+    }
+
+    async function refreshLiveRatesNow() {
+        const btn = document.getElementById('btnRefreshFx');
+        const meta = document.getElementById('fxConverterMeta');
+        if (btn) btn.disabled = true;
+        if (meta) meta.textContent = 'Menarik API live...';
+
+        try {
+            const res = await fetch('{{ url("api/telemetry/live?fresh=1") }}', { cache: 'no-store' });
+            if (!res.ok) throw new Error('Telemetry HTTP error');
+            const data = await res.json();
+            if (data.fx && Array.isArray(data.fx.items)) {
+                const updatedMap = {};
+                data.fx.items.forEach(item => { updatedMap[item.code] = item; });
+                fxRatesMap = updatedMap;
+                calculateCurrencyConversion();
+                if (meta) meta.textContent = `${data.fx.source === 'LIVE_API' ? 'LIVE API' : 'SYNC'} • ${data.fx.updated_at} WIB`;
+            }
+        } catch (e) {
+            if (meta) meta.textContent = 'Gagal sync (pakai kurs terakhir)';
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    calculateCurrencyConversion();
+    setInterval(refreshLiveRatesNow, 30000);
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function refreshLiveNews(fresh = false) {
+        const container = document.getElementById('globalNewsContainer');
+        const badge = document.getElementById('newsSyncBadge');
+        if (!container) return;
+        if (fresh && badge) badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span><span>Memperbarui Feed...</span>';
+
+        try {
+            const res = await fetch(`{{ url("api/news/live") }}${fresh ? '?fresh=1' : ''}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!Array.isArray(data.items) || data.items.length === 0) return;
+
+            const feat = data.items[0];
+            const rest = data.items.slice(1, 5);
+            const assetBase = '{{ asset("") }}';
+
+            const featHtml = `
+                <article class="lg:col-span-6 relative rounded-2xl overflow-hidden border border-rose-200 shadow-lg group min-h-[320px] flex flex-col justify-end">
+                    <img src="${assetBase}${escapeHtml(feat.image)}" alt="${escapeHtml(feat.title)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"></div>
+                    <div class="relative p-6 space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-400 text-white">${escapeHtml(feat.category)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white">${escapeHtml(feat.source)}</span>
+                            <span class="text-[11px] text-amber-200 font-mono">${escapeHtml(feat.published_at)}</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white leading-snug">${escapeHtml(feat.title)}</h3>
+                        <p class="text-xs text-slate-100 leading-relaxed">${escapeHtml(feat.summary)}</p>
+                        <div class="pt-1">
+                            <a href="${escapeHtml(feat.url)}" ${feat.is_live ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-white transition">
+                                <span>Baca Laporan Lengkap</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>`;
+
+            const cardsHtml = rest.map(n => `
+                <article class="rounded-2xl bg-gradient-to-br from-rose-50/70 to-amber-50/60 hover:from-rose-50 hover:to-amber-50 border border-rose-200/70 overflow-hidden flex flex-col transition group shadow-sm">
+                    <div class="relative h-32 overflow-hidden">
+                        <img src="${assetBase}${escapeHtml(n.image)}" alt="${escapeHtml(n.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-2.5 left-2.5">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 text-rose-600 border border-rose-200">${escapeHtml(n.category)}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono mb-1">
+                                <span class="font-bold text-emerald-700">${escapeHtml(n.source)}</span>
+                                <span>${escapeHtml(n.published_at)}</span>
+                            </div>
+                            <h4 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${escapeHtml(n.title)}</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">${escapeHtml(n.summary)}</p>
+                        </div>
+                        <a href="${escapeHtml(n.url)}" ${n.is_live ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-800 mt-1">
+                            <span>Buka Berita</span>
+                        </a>
+                    </div>
+                </article>`).join('');
+
+            container.innerHTML = `${featHtml}<div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">${cardsHtml}</div>`;
+            if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Live Sync (${escapeHtml(data.updated_at)})</span>`;
+        } catch (e) {
+            if (badge) badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Live Feed Aktif</span>';
+        }
+    }
+
+    const ctx = document.getElementById('tempChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Cryo LN2 (-196°C)', 'Dry Ice (-80°C)', 'Chilled (2–8°C)'],
+            datasets: [{
+                data: [
+                    {{ $tempBreakdown['CRYO_LN2'] ?? 0 }},
+                    {{ $tempBreakdown['DRY_ICE'] ?? 0 }},
+                    {{ $tempBreakdown['CHILLED'] ?? 0 }}
+                ],
+                backgroundColor: ['#fb7185', '#a78bfa', '#34d399'],
+                borderColor: '#ffffff',
+                borderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#334155',
+                        padding: 14,
+                        font: { size: 12, weight: '700' }
+                    }
+                }
+            }
+        }
+    });
+</script>
+@endpush
+@endsection
