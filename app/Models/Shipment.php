@@ -20,6 +20,7 @@ class Shipment extends Model
         'destination_id',
         'storage_temp',
         'status',
+        'transport_mode',
         'total_weight_kg',
         'expected_departure',
         'expected_arrival',

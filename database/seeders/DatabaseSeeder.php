@@ -154,6 +154,36 @@ class DatabaseSeeder extends Seeder
             'longitude' => 13.3780340,
         ]);
 
+        $locBandung = Location::create([
+            'facility_name' => 'Bio Farma Vaccine & Cold-Chain Hub Bandung',
+            'facility_code' => 'BDO-BIOFARMA-01',
+            'facility_type' => 'RESEARCH_LAB',
+            'city' => 'Bandung',
+            'country' => 'Indonesia',
+            'latitude' => -6.8998000,
+            'longitude' => 107.6033000,
+        ]);
+
+        $locPriok = Location::create([
+            'facility_name' => 'Terminal Peti Kemas Medis Tanjung Priok',
+            'facility_code' => 'JKT-PRIOK-SEA',
+            'facility_type' => 'BIOBANK',
+            'city' => 'Jakarta Utara',
+            'country' => 'Indonesia',
+            'latitude' => -6.1045000,
+            'longitude' => 106.8805000,
+        ]);
+
+        $locSurabaya = Location::create([
+            'facility_name' => 'RSUD Dr. Soetomo & Terminal Tanjung Perak Surabaya',
+            'facility_code' => 'SUB-PERAK-MED',
+            'facility_type' => 'HOSPITAL',
+            'city' => 'Surabaya',
+            'country' => 'Indonesia',
+            'latitude' => -7.2025000,
+            'longitude' => 112.7330000,
+        ]);
+
         // 4. Seed Shipment 1: Normal In-Transit LN2 Cryo Stem Cells (RSCM -> SG Lab)
         $now = Carbon::now();
         $shipment1 = Shipment::create([
@@ -164,6 +194,7 @@ class DatabaseSeeder extends Seeder
             'destination_id' => $locSgLab->id,
             'storage_temp' => 'CRYO_LN2',
             'status' => 'IN_TRANSIT',
+            'transport_mode' => 'air',
             'total_weight_kg' => 14.50,
             'expected_departure' => $now->copy()->subHours(8),
             'expected_arrival' => $now->copy()->addHours(12),
@@ -229,6 +260,7 @@ class DatabaseSeeder extends Seeder
             'destination_id' => $locCharite->id,
             'storage_temp' => 'DRY_ICE',
             'status' => 'IN_TRANSIT',
+            'transport_mode' => 'air',
             'total_weight_kg' => 22.00,
             'expected_departure' => $now->copy()->subHours(30),
             'expected_arrival' => $now->copy()->subHours(2), // Expected already
@@ -311,6 +343,7 @@ class DatabaseSeeder extends Seeder
             'destination_id' => $locSgLab->id,
             'storage_temp' => 'CHILLED',
             'status' => 'DELIVERED',
+            'transport_mode' => 'air',
             'total_weight_kg' => 6.20,
             'expected_departure' => $now->copy()->subDays(2),
             'expected_arrival' => $now->copy()->subDay(),
@@ -364,6 +397,7 @@ class DatabaseSeeder extends Seeder
             'destination_id' => $locRscm->id,
             'storage_temp' => 'CRYO_LN2',
             'status' => 'CUSTOMS_HOLD',
+            'transport_mode' => 'air',
             'total_weight_kg' => 18.00,
             'expected_departure' => $now->copy()->subHours(18),
             'expected_arrival' => $now->copy()->addHours(6),
@@ -404,6 +438,90 @@ class DatabaseSeeder extends Seeder
             'detected_at' => $now->copy()->subHours(5),
             'description' => 'Indonesian Customs & Karantina Kesehatan hold awaiting BPOM SAS permit verification.',
             'resolution_notes' => 'Medical expedite clearance form submitted with Hospital Director authorization.',
+        ]);
+
+        // 8. Seed Shipment 5: LAND (Darat) Refrigerated Medical Van (Jakarta -> Bandung)
+        $shipment5 = Shipment::create([
+            'shipment_number' => 'BIO-2026-0005',
+            'customer_id' => $customer1->id,
+            'carrier_id' => $dhlm->id,
+            'origin_id' => $locRscm->id,
+            'destination_id' => $locBandung->id,
+            'storage_temp' => 'CHILLED',
+            'status' => 'IN_TRANSIT',
+            'transport_mode' => 'land',
+            'total_weight_kg' => 11.40,
+            'expected_departure' => $now->copy()->subHours(2),
+            'expected_arrival' => $now->copy()->addHours(2),
+            'estimated_arrival' => $now->copy()->addHours(2),
+            'is_delayed' => false,
+            'delay_hours' => 0,
+            'delay_severity' => 'NONE',
+            'delay_reason' => null,
+        ]);
+
+        ShipmentItem::create([
+            'shipment_id' => $shipment5->id,
+            'specimen_type' => 'Konsentrat Vaksin & Serum Imunologi Klinis (2-8°C)',
+            'specimen_identifier' => 'VAC-BDO-551',
+            'quantity_vials' => 24,
+            'biohazard_level' => 'BSL_1',
+            'required_temp_celsius' => 4.00,
+            'storage_instructions' => 'Armada darat berpendingin aktif (2°C - 8°C) via Tol Cipularang.',
+        ]);
+
+        TrackingEvent::create([
+            'shipment_id' => $shipment5->id,
+            'recorded_by_user_id' => $operator->id,
+            'location_id' => $locRscm->id,
+            'event_type' => 'PICKED_UP',
+            'recorded_temp_celsius' => 3.9,
+            'latitude' => -6.5569000,
+            'longitude' => 107.4420000,
+            'event_time' => $now->copy()->subMinutes(40),
+            'description' => 'Armada darat ambulans termal melintasi koridor Tol Purwakarta menuju Bandung.',
+        ]);
+
+        // 9. Seed Shipment 6: SEA (Air / Laut) Reefer Container Ship (Tanjung Priok -> Surabaya)
+        $shipment6 = Shipment::create([
+            'shipment_number' => 'BIO-2026-0006',
+            'customer_id' => $customer1->id,
+            'carrier_id' => $mrk->id,
+            'origin_id' => $locPriok->id,
+            'destination_id' => $locSurabaya->id,
+            'storage_temp' => 'DRY_ICE',
+            'status' => 'IN_TRANSIT',
+            'transport_mode' => 'sea',
+            'total_weight_kg' => 46.00,
+            'expected_departure' => $now->copy()->subHours(10),
+            'expected_arrival' => $now->copy()->addHours(14),
+            'estimated_arrival' => $now->copy()->addHours(14),
+            'is_delayed' => false,
+            'delay_hours' => 0,
+            'delay_severity' => 'NONE',
+            'delay_reason' => null,
+        ]);
+
+        ShipmentItem::create([
+            'shipment_id' => $shipment6->id,
+            'specimen_type' => 'Reagen Diagnostik & Plasma Beku Reefer Maritim (-80°C)',
+            'specimen_identifier' => 'SEA-REEF-884',
+            'quantity_vials' => 40,
+            'biohazard_level' => 'BSL_2',
+            'required_temp_celsius' => -80.00,
+            'storage_instructions' => 'Kontainer reefer laut berdaya ganda di jalur Laut Jawa.',
+        ]);
+
+        TrackingEvent::create([
+            'shipment_id' => $shipment6->id,
+            'recorded_by_user_id' => $operator->id,
+            'location_id' => $locPriok->id,
+            'event_type' => 'IN_TRANSIT',
+            'recorded_temp_celsius' => -79.2,
+            'latitude' => -6.6200000,
+            'longitude' => 109.8500000,
+            'event_time' => $now->copy()->subHours(2),
+            'description' => 'Kapal kargo medis reefer berlayar stabil di Laut Jawa utara Semarang menuju Tanjung Perak.',
         ]);
 
         // Audit Log

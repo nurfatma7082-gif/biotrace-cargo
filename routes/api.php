@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\ShipmentApiController;
+
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 // Public Authentication
 Route::post('/register', [AuthApiController::class, 'register']);
 Route::post('/login', [AuthApiController::class, 'login']);
+Route::get('/shipments/tracking/latest', [\App\Http\Controllers\Api\TrackingController::class, 'latest']);
+Route::get('/telemetry/live', [\App\Http\Controllers\Api\TrackingController::class, 'telemetry']);
+Route::get('/news/live', [\App\Http\Controllers\Api\TrackingController::class, 'news']);
 
 // Protected API Routes (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
