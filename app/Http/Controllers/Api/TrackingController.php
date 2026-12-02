@@ -29,8 +29,18 @@ class TrackingController extends Controller
             $latest = $events->last();
 
             $waypoints = [];
+            $nodes = [];
+
             if ($s->origin && $s->origin->latitude && $s->origin->longitude) {
-                $waypoints[] = [(float) $s->origin->latitude, (float) $s->origin->longitude];
+                $coord = [(float) $s->origin->latitude, (float) $s->origin->longitude];
+                $waypoints[] = $coord;
+                $nodes[] = [
+                    'role' => 'Asal',
+                    'name' => $s->origin->facility_name,
+                    'city' => $s->origin->city,
+                    'lat' => $coord[0],
+                    'lng' => $coord[1],
+                ];
             }
 
             foreach ($events as $ev) {
@@ -39,6 +49,13 @@ class TrackingController extends Controller
                     if (end($waypoints) !== $coord) {
                         $waypoints[] = $coord;
                     }
+                    $nodes[] = [
+                        'role' => 'Transit',
+                        'name' => $ev->location?->facility_name ?? $ev->event_type,
+                        'city' => $ev->location?->city ?? 'Titik Sensor',
+                        'lat' => $coord[0],
+                        'lng' => $coord[1],
+                    ];
                 }
             }
 
@@ -47,6 +64,13 @@ class TrackingController extends Controller
                 if (end($waypoints) !== $destCoord) {
                     $waypoints[] = $destCoord;
                 }
+                $nodes[] = [
+                    'role' => 'Tujuan',
+                    'name' => $s->destination->facility_name,
+                    'city' => $s->destination->city,
+                    'lat' => $destCoord[0],
+                    'lng' => $destCoord[1],
+                ];
             }
 
             $currentLat = $latest?->latitude ? (float) $latest->latitude : ($s->origin?->latitude ? (float) $s->origin->latitude : -6.2);
@@ -73,6 +97,7 @@ class TrackingController extends Controller
                 'event_time' => $latest?->event_time?->diffForHumans() ?? 'Baru saja',
                 'open_exceptions' => $s->openExceptions->count(),
                 'waypoints' => $waypoints,
+                'nodes' => $nodes,
                 'detail_url' => route('shipments.show', $s),
             ];
         })->values();

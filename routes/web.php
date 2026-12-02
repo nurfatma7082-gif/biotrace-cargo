@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\TrackingEventController;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,10 @@ Route::middleware('auth')->group(function () {
     // Exceptions
     Route::get('/exceptions', [ExceptionController::class, 'index'])->name('exceptions.index');
     Route::patch('/exceptions/{exception}', [ExceptionController::class, 'update'])->name('exceptions.update');
+
+    // Management Reports
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 
     // Master Data
     Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');

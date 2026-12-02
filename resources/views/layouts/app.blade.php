@@ -79,7 +79,7 @@
         <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-rose-950/30 backdrop-blur-sm z-40 hidden lg:hidden"></div>
 
         <!-- Left Navigation Sidebar (Bright Soft Pastel Glass) -->
-        <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white/85 backdrop-blur-2xl border-r border-rose-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl shadow-rose-100/60">
+        <aside id="appSidebar" class="print:hidden fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white/85 backdrop-blur-2xl border-r border-rose-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl shadow-rose-100/60">
             <div>
                 <!-- Brand Header -->
                 <div class="px-5 py-5 border-b border-rose-100 flex items-center justify-between">
@@ -130,6 +130,12 @@
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('exceptions.*') ? 'bg-gradient-to-r from-rose-400 via-pink-400 to-amber-400 text-white shadow-md shadow-rose-200' : 'text-slate-700 hover:bg-violet-50 hover:text-violet-700' }}">
                         <i data-lucide="shield-alert" class="w-4 h-4"></i>
                         <span>Pengecualian Suhu</span>
+                    </a>
+
+                    <a href="{{ route('reports.index') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('reports.*') ? 'bg-gradient-to-r from-rose-400 via-pink-400 to-amber-400 text-white shadow-md shadow-rose-200' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700' }}">
+                        <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+                        <span>Laporan Manajemen</span>
                     </a>
 
                     @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
@@ -184,7 +190,7 @@
         <!-- Right Main Workspace -->
         <div class="flex-1 min-w-0 flex flex-col">
             <!-- Top Bar: Clock + Weather + Scrolling Real-Time FX Ticker -->
-            <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-2xl border-b border-rose-200/70 shadow-sm">
+            <header class="print:hidden sticky top-0 z-30 bg-white/85 backdrop-blur-2xl border-b border-rose-200/70 shadow-sm">
                 <!-- Row 1: Mobile Toggle + Real-Time Clock + Live Weather + Quick Actions -->
                 <div class="px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-rose-100">
                     <div class="flex items-center gap-3">
