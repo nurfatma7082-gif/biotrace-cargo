@@ -69,12 +69,12 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
-        $weatherHubs = [
-            'Jakarta' => $this->weatherService->getWeatherAt(-6.1970, 106.8480, 'jakarta_hub'),
-            'Singapore' => $this->weatherService->getWeatherAt(1.3644, 103.9915, 'singapore_hub'),
-            'Frankfurt' => $this->weatherService->getWeatherAt(50.0379, 8.5622, 'frankfurt_hub'),
-            'Tokyo' => $this->weatherService->getWeatherAt(35.6762, 139.6503, 'tokyo_hub'),
-        ];
+        $weatherHubs = $this->weatherService->getMultipleHubs([
+            'Jakarta' => ['lat' => -6.1970, 'lng' => 106.8480, 'key' => 'jakarta_hub'],
+            'Singapore' => ['lat' => 1.3644, 'lng' => 103.9915, 'key' => 'singapore_hub'],
+            'Frankfurt' => ['lat' => 50.0379, 'lng' => 8.5622, 'key' => 'frankfurt_hub'],
+            'Tokyo' => ['lat' => 35.6762, 'lng' => 139.6503, 'key' => 'tokyo_hub'],
+        ]);
 
         $fxData = $this->currencyService->getLiveRates();
         $globalNews = $this->newsService->getGlobalMedicalNews();

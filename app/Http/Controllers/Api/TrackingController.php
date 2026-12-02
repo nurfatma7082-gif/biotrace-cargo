@@ -114,12 +114,12 @@ class TrackingController extends Controller
 
         return response()->json([
             'fx' => $currencyService->getLiveRates($fresh),
-            'weather' => [
-                'Jakarta' => $weatherService->getWeatherAt(-6.1970, 106.8480, 'jakarta_top', $fresh),
-                'Singapore' => $weatherService->getWeatherAt(1.3644, 103.9915, 'singapore_hub', $fresh),
-                'Frankfurt' => $weatherService->getWeatherAt(50.0379, 8.5622, 'frankfurt_hub', $fresh),
-                'Tokyo' => $weatherService->getWeatherAt(35.6762, 139.6503, 'tokyo_hub', $fresh),
-            ],
+            'weather' => $weatherService->getMultipleHubs([
+                'Jakarta' => ['lat' => -6.1970, 'lng' => 106.8480, 'key' => 'jakarta_top'],
+                'Singapore' => ['lat' => 1.3644, 'lng' => 103.9915, 'key' => 'singapore_hub'],
+                'Frankfurt' => ['lat' => 50.0379, 'lng' => 8.5622, 'key' => 'frankfurt_hub'],
+                'Tokyo' => ['lat' => 35.6762, 'lng' => 139.6503, 'key' => 'tokyo_hub'],
+            ], $fresh),
             'server_time' => now()->timezone('Asia/Jakarta')->toIso8601String(),
         ]);
     }

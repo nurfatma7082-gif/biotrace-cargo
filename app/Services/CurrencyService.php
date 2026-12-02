@@ -51,7 +51,7 @@ class CurrencyService
                 foreach ($foreignCodes as $c) {
                     $reqs[] = $pool->as($c)
                         ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                        ->timeout(4)
+                        ->timeout(2)
                         ->get("https://query1.finance.yahoo.com/v8/finance/chart/USD{$c}=X?interval=1m&range=1d");
                 }
                 return $reqs;
