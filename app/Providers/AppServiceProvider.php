@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\CurrencyService;
 use App\Services\WeatherService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         View::composer('layouts.app', function ($view) {
             if (auth()->check()) {
                 $currencyService = app(CurrencyService::class);
