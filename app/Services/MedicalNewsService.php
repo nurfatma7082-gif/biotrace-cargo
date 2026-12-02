@@ -85,7 +85,7 @@ class MedicalNewsService
 
         foreach ($feeds as $feed) {
             try {
-                $response = Http::timeout(5)->get($feed['url']);
+                $response = Http::timeout(2)->get($feed['url']);
                 if ($response->successful()) {
                     $xml = @simplexml_load_string($response->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
                     if ($xml && isset($xml->channel->item)) {
