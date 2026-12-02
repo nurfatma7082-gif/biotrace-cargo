@@ -104,15 +104,27 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="loadLiveTracking(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition">
+                    <select id="mapQuickZoom" onchange="handleQuickZoom(this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-rose-200 outline-none shadow-sm">
+                        <option value="all">Zoom: Semua Rute</option>
+                        <option value="java">Koridor Jawa (Darat &amp; Laut)</option>
+                        <option value="-6.1970,106.8480,15">Titik: RSCM Jakarta (15x)</option>
+                        <option value="-6.8998,107.6033,15">Titik: Bio Farma Bandung (15x)</option>
+                        <option value="-6.1045,106.8805,14">Titik: Tj. Priok Jakarta (14x)</option>
+                        <option value="-7.2025,112.7330,14">Titik: Tj. Perak Surabaya (14x)</option>
+                        <option value="-6.1275,106.6537,14">Titik: Bandara CGK (14x)</option>
+                        <option value="1.3644,103.9915,14">Titik: Singapura Changi (14x)</option>
+                        <option value="50.0379,8.5622,14">Titik: Frankfurt FRA (14x)</option>
+                        <option value="52.5256,13.3780,15">Titik: Charite Berlin (15x)</option>
+                    </select>
+                    <button onclick="loadLiveTracking(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition whitespace-nowrap">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         <span>Sync API</span>
                     </button>
-                    <button id="toggleLiveAnimBtn" onclick="toggleLiveSimulation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-200 transition">
+                    <button id="toggleLiveAnimBtn" onclick="toggleLiveSimulation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-200 transition whitespace-nowrap">
                         <i data-lucide="radio" class="w-3.5 h-3.5 animate-pulse"></i>
-                        <span id="liveAnimLabel">Simulasi Live: ON</span>
+                        <span id="liveAnimLabel">Live: ON</span>
                     </button>
-                    <button onclick="fitAllRoutes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                    <button onclick="fitAllRoutes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
                         <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
                         <span>Reset</span>
                     </button>
@@ -500,6 +512,7 @@
     });
     osmLayer.addTo(map);
     L.control.layers({ 'Peta Standar (OSM)': osmLayer, 'Satelit Global': satLayer }).addTo(map);
+    L.control.scale({ imperial: false, metric: true }).addTo(map);
 
     setTimeout(() => map.invalidateSize(), 350);
     window.addEventListener('resize', () => map.invalidateSize());
@@ -558,16 +571,38 @@
         const tempDisplay = item.recorded_temp !== null ? `${item.recorded_temp}°C` : item.storage_temp;
         const meta = modeMeta(item.transport_mode);
         return `
-            <div style="min-width:230px;font-family:'Plus Jakarta Sans',sans-serif;">
+            <div style="min-width:240px;font-family:'Plus Jakarta Sans',sans-serif;">
                 <div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:2px;">${item.shipment_number}</div>
                 <div style="font-size:11px;color:#e11d48;font-weight:700;margin-bottom:6px;">${meta.label} • ${tempDisplay}</div>
                 <div style="font-size:11px;color:#334155;margin-bottom:4px;"><strong>Status:</strong> ${item.status.replace(/_/g, ' ')}</div>
                 <div style="font-size:11px;color:#334155;margin-bottom:4px;"><strong>Spesimen:</strong> ${item.specimen}</div>
                 <div style="font-size:11px;color:#475569;margin-bottom:4px;"><strong>Rute:</strong> ${item.origin_city} → ${item.destination_city}</div>
-                <div style="font-size:11px;color:#64748b;margin-bottom:6px;">${item.location_name} (${item.event_time})</div>
-                <a href="${item.detail_url}" style="display:inline-block;padding:4px 10px;background:#f43f5e;color:#fff;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">Lihat Detail</a>
+                <div style="font-size:11px;color:#64748b;margin-bottom:8px;">${item.location_name} (${item.event_time})</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button onclick="zoomToPoint(${item.lat}, ${item.lng}, 15)" style="padding:4px 10px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Zoom Titik (15x)</button>
+                    <a href="${item.detail_url}" style="display:inline-block;padding:4px 10px;background:#f43f5e;color:#fff;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">Lihat Detail</a>
+                </div>
             </div>
         `;
+    }
+
+    function zoomToPoint(lat, lng, zoom = 15) {
+        map.flyTo([lat, lng], zoom, { duration: 1.0 });
+    }
+
+    function handleQuickZoom(val) {
+        if (val === 'all') {
+            fitAllRoutes();
+            return;
+        }
+        if (val === 'java') {
+            map.flyToBounds([[-7.35, 106.45], [-5.95, 113.05]], { padding: [30, 30], duration: 1.0 });
+            return;
+        }
+        const parts = val.split(',').map(Number);
+        if (parts.length === 3 && !parts.some(isNaN)) {
+            map.flyTo([parts[0], parts[1]], parts[2], { duration: 1.1 });
+        }
     }
 
     async function loadLiveTracking(manual = false) {
@@ -595,14 +630,33 @@
                         dashArray: item.status === 'DELIVERED' ? null : meta.dash,
                     }).addTo(routeLayers);
 
-                    const startPt = item.waypoints[0];
-                    const endPt = item.waypoints[item.waypoints.length - 1];
-                    L.circleMarker(startPt, { radius: 4, color: '#fff', fillColor: '#f59e0b', fillOpacity: 1, weight: 1.5 }).addTo(routeLayers);
-                    L.circleMarker(endPt, { radius: 4, color: '#fff', fillColor: '#10b981', fillOpacity: 1, weight: 1.5 }).addTo(routeLayers);
-
                     item.waypoints.forEach(pt => shipmentBounds.push(pt));
                 } else {
                     shipmentBounds.push([item.lat, item.lng]);
+                }
+
+                // Plot detailed clickable facility / hub / port nodes
+                if (Array.isArray(item.nodes)) {
+                    item.nodes.forEach(node => {
+                        const nodeColor = node.role === 'Asal' ? '#f59e0b' : (node.role === 'Tujuan' ? '#10b981' : '#8b5cf6');
+                        const pin = L.circleMarker([node.lat, node.lng], {
+                            radius: 6,
+                            color: '#ffffff',
+                            fillColor: nodeColor,
+                            fillOpacity: 0.95,
+                            weight: 2,
+                        }).addTo(routeLayers);
+
+                        pin.bindTooltip(`${node.role}: ${node.city}`, { direction: 'top', offset: [0, -6] });
+                        pin.bindPopup(`
+                            <div style="min-width:190px;font-family:'Plus Jakarta Sans',sans-serif;">
+                                <div style="font-size:10px;font-weight:800;color:${nodeColor};text-transform:uppercase;">Titik ${node.role}</div>
+                                <div style="font-size:12px;font-weight:800;color:#0f172a;margin:2px 0;">${node.name}</div>
+                                <div style="font-size:11px;color:#475569;margin-bottom:6px;">${node.city} (${node.lat.toFixed(4)}, ${node.lng.toFixed(4)})</div>
+                                <button onclick="zoomToPoint(${node.lat}, ${node.lng}, 15)" style="padding:4px 9px;background:#0f172a;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Zoom Titik Lokasi (15x)</button>
+                            </div>
+                        `);
+                    });
                 }
 
                 const marker = L.marker([item.lat, item.lng], {
@@ -669,15 +723,19 @@
     function toggleLiveSimulation() {
         liveSimEnabled = !liveSimEnabled;
         const label = document.getElementById('liveAnimLabel');
-        if (label) label.textContent = liveSimEnabled ? 'Simulasi Live: ON' : 'Simulasi Live: PAUSED';
+        if (label) label.textContent = liveSimEnabled ? 'Live: ON' : 'Live: PAUSED';
     }
 
     function focusShipmentOnMap(shipmentNumber) {
         const entry = liveVehicles[shipmentNumber];
         if (!entry) return;
         const pos = entry.marker.getLatLng();
-        map.flyTo([pos.lat, pos.lng], 6, { duration: 1.0 });
-        entry.marker.openPopup();
+        if (Array.isArray(entry.item.waypoints) && entry.item.waypoints.length >= 2) {
+            map.flyToBounds(entry.item.waypoints, { padding: [55, 55], maxZoom: 12, duration: 1.0 });
+        } else {
+            map.flyTo([pos.lat, pos.lng], 13, { duration: 1.0 });
+        }
+        setTimeout(() => entry.marker.openPopup(), 500);
     }
 
     function fitAllRoutes() {

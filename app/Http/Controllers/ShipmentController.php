@@ -55,6 +55,10 @@ class ShipmentController extends Controller
             $query->where('storage_temp', $request->storage_temp);
         }
 
+        if ($request->filled('transport_mode')) {
+            $query->where('transport_mode', $request->transport_mode);
+        }
+
         if ($request->filled('is_delayed')) {
             $query->where('is_delayed', $request->boolean('is_delayed'));
         }
@@ -83,6 +87,7 @@ class ShipmentController extends Controller
             'origin_id' => ['required', 'exists:locations,id', 'different:destination_id'],
             'destination_id' => ['required', 'exists:locations,id'],
             'storage_temp' => ['required', 'in:CRYO_LN2,DRY_ICE,CHILLED'],
+            'transport_mode' => ['required', 'in:land,air,sea'],
             'total_weight_kg' => ['required', 'numeric', 'min:0.1'],
             'expected_departure' => ['required', 'date'],
             'expected_arrival' => ['required', 'date', 'after:expected_departure'],
@@ -106,6 +111,7 @@ class ShipmentController extends Controller
                 'origin_id' => $validated['origin_id'],
                 'destination_id' => $validated['destination_id'],
                 'storage_temp' => $validated['storage_temp'],
+                'transport_mode' => $validated['transport_mode'],
                 'status' => 'REGISTERED',
                 'total_weight_kg' => $validated['total_weight_kg'],
                 'expected_departure' => $validated['expected_departure'],
