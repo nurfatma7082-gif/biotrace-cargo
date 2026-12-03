@@ -192,21 +192,21 @@
             <!-- Top Bar: Clock + Weather + Scrolling Real-Time FX Ticker -->
             <header class="print:hidden sticky top-0 z-30 bg-white/85 backdrop-blur-2xl border-b border-rose-200/70 shadow-sm">
                 <!-- Row 1: Mobile Toggle + Real-Time Clock + Live Weather + Quick Actions -->
-                <div class="px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-rose-100">
-                    <div class="flex items-center gap-3">
-                        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-rose-100 text-rose-600 border border-rose-200">
-                            <i data-lucide="menu" class="w-5 h-5"></i>
+                <div class="px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 border-b border-rose-100">
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-rose-100 text-rose-600 border border-rose-200 shrink-0">
+                            <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                         </button>
 
                         <!-- Live Clock -->
-                        <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200/80">
-                            <i data-lucide="clock" class="w-4 h-4 text-rose-500"></i>
+                        <div class="flex items-center gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200/80 shrink-0">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500"></i>
                             <div class="leading-tight">
-                                <div class="flex items-center gap-2">
-                                    <span id="liveClockTime" class="font-mono text-sm font-extrabold text-slate-900">--:--:--</span>
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500 text-white">WIB</span>
+                                <div class="flex items-center gap-1.5 sm:gap-2">
+                                    <span id="liveClockTime" class="font-mono text-xs sm:text-sm font-extrabold text-slate-900">--:--:--</span>
+                                    <span class="text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-rose-500 text-white">WIB</span>
                                 </div>
-                                <span id="liveClockDate" class="block text-[11px] text-slate-600 font-medium">Memuat tanggal...</span>
+                                <span id="liveClockDate" class="hidden sm:block text-[11px] text-slate-600 font-medium">Memuat tanggal...</span>
                             </div>
                         </div>
 
@@ -221,7 +221,7 @@
                     </div>
 
                     <!-- Top Live Weather Widget -->
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2 shrink-0">
                         @php
                             $wTemp = $topWeather['temperature_celsius'] ?? '--';
                             $wHum = $topWeather['humidity_pct'] ?? '--';
@@ -229,15 +229,15 @@
                             $wLabel = $topWeather['condition_label'] ?? 'Cerah';
                             $wIcon = $topWeather['icon_name'] ?? 'cloud-sun';
                         @endphp
-                        <div id="topWeatherWidget" class="flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80">
-                            <i data-lucide="{{ $wIcon }}" class="w-5 h-5 text-amber-500"></i>
+                        <div id="topWeatherWidget" class="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80">
+                            <i data-lucide="{{ $wIcon }}" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-500"></i>
                             <div class="leading-tight">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-extrabold text-slate-900">Jakarta</span>
-                                    <span id="topWeatherTemp" class="font-mono text-xs font-extrabold text-emerald-600">{{ $wTemp }}°C</span>
-                                    <span id="topWeatherLabel" class="hidden sm:inline text-[11px] text-emerald-700 font-semibold">• {{ $wLabel }}</span>
+                                <div class="flex items-center gap-1 sm:gap-1.5">
+                                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-900">JKT</span>
+                                    <span id="topWeatherTemp" class="font-mono text-[11px] sm:text-xs font-extrabold text-emerald-600">{{ $wTemp }}°C</span>
+                                    <span id="topWeatherLabel" class="hidden md:inline text-[11px] text-emerald-700 font-semibold">• {{ $wLabel }}</span>
                                 </div>
-                                <div class="text-[10px] text-slate-600 font-mono">
+                                <div class="hidden sm:block text-[10px] text-slate-600 font-mono">
                                     Kelembaban <span id="topWeatherHum">{{ $wHum }}</span>% • Angin <span id="topWeatherWind">{{ $wWind }}</span> km/j
                                 </div>
                             </div>

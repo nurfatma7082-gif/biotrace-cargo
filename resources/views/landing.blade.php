@@ -75,9 +75,9 @@
     </header>
 
     <!-- Main Hero Section -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <section class="relative rounded-[32px] overflow-hidden border-2 border-white shadow-2xl shadow-rose-200/50 min-h-[410px] grid grid-cols-1 lg:grid-cols-12 bg-white/85 backdrop-blur-xl">
-            <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center space-y-5">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
+        <section class="relative rounded-2xl sm:rounded-[32px] overflow-hidden border-2 border-white shadow-2xl shadow-rose-200/50 lg:min-h-[410px] grid grid-cols-1 lg:grid-cols-12 bg-white/85 backdrop-blur-xl">
+            <div class="lg:col-span-7 p-5 sm:p-12 flex flex-col justify-center space-y-4 sm:space-y-5">
                 <div class="inline-flex w-fit items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold uppercase tracking-wider">
                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
                     <span>Platform Rantai Dingin Medis &amp; Bioteknologi</span>
@@ -118,30 +118,30 @@
             </div>
         </section>
 
-        <!-- Horizontal Medical Gallery Strip -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="relative rounded-3xl overflow-hidden border-2 border-white shadow-lg h-44 group">
+        <!-- Horizontal Medical Gallery Strip (2x2 di HP, 4 Sejajar di Desktop) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white shadow-lg h-32 sm:h-44 group">
                 <img src="{{ asset('images/cryo-pastel.jpg') }}" alt="Biobank Kriogenik" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-4 flex flex-col justify-end">
                     <span class="text-[11px] font-bold font-mono text-emerald-200">-196°C LN2 VAPOR</span>
                     <h3 class="text-sm font-extrabold text-white">Penyimpanan Kriogenik</h3>
                 </div>
             </div>
-            <div class="relative rounded-3xl overflow-hidden border-2 border-white shadow-lg h-44 group">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white shadow-lg h-32 sm:h-44 group">
                 <img src="{{ asset('images/logistics-air-warm.jpg') }}" alt="Kargo Udara Medis" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-4 flex flex-col justify-end">
                     <span class="text-[11px] font-bold font-mono text-amber-200">IATA CEIV PHARMA</span>
                     <h3 class="text-sm font-extrabold text-white">Kargo Udara Prioritas</h3>
                 </div>
             </div>
-            <div class="relative rounded-3xl overflow-hidden border-2 border-white shadow-lg h-44 group">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white shadow-lg h-32 sm:h-44 group">
                 <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Inspeksi Lab Klinis" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-4 flex flex-col justify-end">
                     <span class="text-[11px] font-bold font-mono text-rose-200">BSL-2 VERIFIED</span>
                     <h3 class="text-sm font-extrabold text-white">Verifikasi Sampel Klinis</h3>
                 </div>
             </div>
-            <div class="relative rounded-3xl overflow-hidden border-2 border-white shadow-lg h-44 group">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white shadow-lg h-32 sm:h-44 group">
                 <img src="{{ asset('images/biotech-bright.jpg') }}" alt="Riset Biomedis" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-4 flex flex-col justify-end">
                     <span class="text-[11px] font-bold font-mono text-violet-200">2°C – 8°C CHILLED</span>

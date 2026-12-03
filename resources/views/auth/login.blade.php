@@ -10,7 +10,7 @@
     <div class="relative z-10 w-full max-w-6xl rounded-[32px] overflow-hidden bg-white/85 backdrop-blur-2xl border-2 border-white shadow-2xl shadow-rose-200/60 grid grid-cols-1 lg:grid-cols-12">
 
         <!-- Left Wide Showcase Panel (7 cols): Web Title + Warm Medical Photos + Live Clock -->
-        <div class="lg:col-span-7 relative p-8 sm:p-10 flex flex-col justify-between min-h-[380px] lg:min-h-[560px] overflow-hidden border-b lg:border-b-0 lg:border-r border-rose-100 bg-gradient-to-br from-rose-50/95 via-amber-50/85 to-emerald-50/90">
+        <div class="lg:col-span-7 relative p-5 sm:p-10 flex flex-col justify-between min-h-0 lg:min-h-[560px] overflow-hidden border-b lg:border-b-0 lg:border-r border-rose-100 bg-gradient-to-br from-rose-50/95 via-amber-50/85 to-emerald-50/90">
 
             <!-- Top Website Title & Live Status -->
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
@@ -36,32 +36,32 @@
             </div>
 
             <!-- Middle Title & Description -->
-            <div class="relative z-10 my-6 max-w-xl">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+            <div class="relative z-10 my-4 sm:my-6 max-w-xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                     <span>Portal Akses Terenkripsi</span>
                 </span>
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                <h1 class="text-xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
                     Selamat Datang di Pusat Kontrol BioTrace
                 </h1>
-                <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                <p class="hidden sm:block mt-3 text-sm text-slate-600 leading-relaxed">
                     Pantau suhu spesimen kriogenik (-196°C), pelacakan GPS kargo medis real-time, konversi valas transaksi global, dan peringatan dini rantai dingin dengan tampilan yang nyaman &amp; estetik.
                 </p>
             </div>
 
             <!-- Bottom Horizontal Medical Photo Strip (Warm Bright Editions) -->
-            <div class="relative z-10 space-y-3">
-                <div class="grid grid-cols-4 gap-2.5">
-                    <div class="rounded-2xl overflow-hidden border-2 border-white h-24 shadow-md">
+            <div class="relative z-10 space-y-2 sm:space-y-3">
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border-2 border-white h-14 sm:h-24 shadow-md">
                         <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Lab Klinis Cerah" class="w-full h-full object-cover">
                     </div>
-                    <div class="rounded-2xl overflow-hidden border-2 border-white h-24 shadow-md">
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border-2 border-white h-14 sm:h-24 shadow-md">
                         <img src="{{ asset('images/cryo-pastel.jpg') }}" alt="Biobank Kriogenik" class="w-full h-full object-cover">
                     </div>
-                    <div class="rounded-2xl overflow-hidden border-2 border-white h-24 shadow-md">
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border-2 border-white h-14 sm:h-24 shadow-md">
                         <img src="{{ asset('images/logistics-air-warm.jpg') }}" alt="Kargo Udara Medis" class="w-full h-full object-cover">
                     </div>
-                    <div class="rounded-2xl overflow-hidden border-2 border-white h-24 shadow-md">
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border-2 border-white h-14 sm:h-24 shadow-md">
                         <img src="{{ asset('images/biotech-bright.jpg') }}" alt="Riset Medis" class="w-full h-full object-cover">
                     </div>
                 </div>
