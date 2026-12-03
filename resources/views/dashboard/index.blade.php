@@ -1,85 +1,85 @@
 @extends('layouts.app', ['title' => 'Dashboard Operasional'])
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
 
     <!-- 1. TOP HERO BANNER: Operasi Rantai Dingin Medis (Tetap di Atas, Tema Cerah) -->
-    <section class="relative overflow-hidden rounded-[28px] border-2 border-white shadow-xl shadow-rose-200/50 bg-white/85 backdrop-blur-xl">
+    <section class="relative overflow-hidden rounded-2xl sm:rounded-[28px] border-2 border-white shadow-xl shadow-rose-200/50 bg-white/85 backdrop-blur-xl">
         <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Operasi Rantai Dingin Medis" class="absolute inset-0 w-full h-full object-cover opacity-25">
         <div class="absolute inset-0 bg-gradient-to-r from-rose-50/95 via-amber-50/85 to-emerald-50/85"></div>
 
-        <div class="relative p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="relative p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
             <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                     <span>Pusat Komando Telemetri Medis Global</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                     Operasi Rantai Dingin Medis
                 </h1>
-                <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+                <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                     Pemantauan suhu spesimen klinis secara real-time, pelacakan GPS rute lintas benua, konversi valas transaksi global, serta cuaca &amp; berita kesehatan terkini.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('shipments.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+                <a href="{{ route('shipments.index') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
                     <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
                     <span>Daftar Manifes</span>
                 </a>
                 @if(!Auth::user()->isCustomer())
-                <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
+                <a href="{{ route('shipments.create') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Registrasi Pengiriman Baru</span>
+                    <span>Kirim Baru</span>
                 </a>
                 @endif
             </div>
         </div>
     </section>
 
-    <!-- 2. KPI CARDS ROW (4 Kolom Cerah & Mencolok) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-rose-400 to-pink-500 text-white shadow-lg shadow-rose-200/70 border border-rose-200 flex items-center justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-rose-50">Total Dipantau</p>
-                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $totalShipments }}</p>
-                <p class="text-xs text-rose-50/90 mt-1">Koridor klinis global</p>
+    <!-- 2. KPI CARDS ROW (2x2 Rapi di HP, 4 Kolom di Desktop) -->
+    <section class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-rose-400 to-pink-500 text-white shadow-lg shadow-rose-200/70 border border-rose-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-rose-50 truncate">Total Dipantau</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $totalShipments }}</p>
+                <p class="text-[10px] sm:text-xs text-rose-50/90 mt-0.5 truncate">Koridor klinis</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="boxes" class="w-6 h-6 text-white"></i>
-            </div>
-        </div>
-
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-200/70 border border-emerald-200 flex items-center justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-50">Berjalan Aktif</p>
-                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $inTransitCount }}</p>
-                <p class="text-xs text-emerald-50/90 mt-1">Telemetry sensor live</p>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="plane-takeoff" class="w-6 h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="boxes" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
             </div>
         </div>
 
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-200/70 border border-amber-200 flex items-center justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-amber-50">Pengiriman Tertunda</p>
-                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $delayedCount }}</p>
-                <p class="text-xs text-amber-50/95 mt-1">{{ $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0 }}% dari total volume</p>
+        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-200/70 border border-emerald-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-50 truncate">Berjalan Aktif</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $inTransitCount }}</p>
+                <p class="text-[10px] sm:text-xs text-emerald-50/90 mt-0.5 truncate">Telemetry live</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="clock-alert" class="w-6 h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="plane-takeoff" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
             </div>
         </div>
 
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-lg shadow-violet-200/70 border border-violet-200 flex items-center justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-violet-50">Pengecualian Terbuka</p>
-                <p class="text-3xl font-extrabold mt-1 font-mono">{{ $openExceptionsCount }}</p>
-                <p class="text-xs text-violet-50/90 mt-1">Butuh mitigasi segera</p>
+        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-amber-400 to-orange-400 text-white shadow-lg shadow-amber-200/70 border border-amber-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-50 truncate">Tertunda</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $delayedCount }}</p>
+                <p class="text-[10px] sm:text-xs text-amber-50/95 mt-0.5 truncate">{{ $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0 }}% volume</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="clock-alert" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
+            </div>
+        </div>
+
+        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-lg shadow-violet-200/70 border border-violet-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-violet-50 truncate">Pengecualian</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $openExceptionsCount }}</p>
+                <p class="text-[10px] sm:text-xs text-violet-50/90 mt-0.5 truncate">Butuh mitigasi</p>
+            </div>
+            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
             </div>
         </div>
     </section>
@@ -88,23 +88,23 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Map (8 cols) -->
         <div class="lg:col-span-8 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white shadow-xl shadow-rose-100/70 overflow-hidden flex flex-col">
-            <div class="px-6 py-4 border-b border-rose-100 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center shrink-0">
                         <i data-lucide="radar" class="w-5 h-5 text-rose-500"></i>
                     </div>
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
+                    <div class="min-w-0">
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
                             <span>Peta Live Tracking Koridor Global</span>
-                            <span id="mapApiStatus" class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                            <span id="mapApiStatus" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
                                 Menghubungkan API...
                             </span>
                         </h2>
-                        <p class="text-xs text-slate-600">Rute aktual pengiriman spesimen, beacon hub transit, dan posisi armada real-time</p>
+                        <p class="text-[11px] sm:text-xs text-slate-600 truncate">Rute aktual spesimen, titik fasilitas, dan posisi armada real-time</p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="mapQuickZoom" onchange="handleQuickZoom(this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-rose-200 outline-none shadow-sm">
+                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
+                    <select id="mapQuickZoom" onchange="handleQuickZoom(this.value)" class="col-span-3 sm:w-auto px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-rose-200 outline-none shadow-sm">
                         <option value="all">Zoom: Semua Rute</option>
                         <option value="java">Koridor Jawa (Darat &amp; Laut)</option>
                         <option value="-6.1970,106.8480,15">Titik: RSCM Jakarta (15x)</option>
@@ -116,23 +116,23 @@
                         <option value="50.0379,8.5622,14">Titik: Frankfurt FRA (14x)</option>
                         <option value="52.5256,13.3780,15">Titik: Charite Berlin (15x)</option>
                     </select>
-                    <button onclick="loadLiveTracking(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition whitespace-nowrap">
+                    <button onclick="loadLiveTracking(true)" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition whitespace-nowrap">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span>Sync API</span>
+                        <span>Sync</span>
                     </button>
-                    <button id="toggleLiveAnimBtn" onclick="toggleLiveSimulation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-200 transition whitespace-nowrap">
+                    <button id="toggleLiveAnimBtn" onclick="toggleLiveSimulation()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-200 transition whitespace-nowrap">
                         <i data-lucide="radio" class="w-3.5 h-3.5 animate-pulse"></i>
                         <span id="liveAnimLabel">Live: ON</span>
                     </button>
-                    <button onclick="fitAllRoutes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
+                    <button onclick="fitAllRoutes()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
                         <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
                         <span>Reset</span>
                     </button>
                 </div>
             </div>
 
-            <div class="relative flex-1 min-h-[410px]">
-                <div id="map" class="w-full h-[420px] z-10 bg-rose-50"></div>
+            <div class="relative flex-1 min-h-[290px] sm:min-h-[410px]">
+                <div id="map" class="w-full h-[290px] sm:h-[420px] z-10 bg-rose-50"></div>
 
                 <!-- Map Legend & Live Coord Overlay -->
                 <div class="absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
@@ -168,7 +168,7 @@
                 <span class="text-[11px] font-mono font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-lg">{{ $activeShipments->count() }} Unit</span>
             </div>
 
-            <div class="p-4 space-y-3 overflow-y-auto max-h-[420px]">
+            <div class="p-3.5 sm:p-4 flex lg:block gap-3 overflow-x-auto lg:overflow-y-auto lg:space-y-3 lg:max-h-[420px] snap-x">
                 @forelse($activeShipments as $ship)
                 @php
                     $latestEv = $ship->latestTrackingEvent;
@@ -177,7 +177,7 @@
                     $modeLabel = $mode === 'land' ? 'Darat' : ($mode === 'sea' ? 'Air / Laut' : 'Udara');
                     $modeIcon = $mode === 'land' ? 'truck' : ($mode === 'sea' ? 'ship' : 'plane');
                 @endphp
-                <div class="p-3.5 rounded-2xl {{ $isAlert ? 'bg-rose-50/90 border-rose-200' : 'bg-emerald-50/70 border-emerald-200/80' }} hover:shadow-md border transition">
+                <div class="min-w-[260px] sm:min-w-[280px] lg:min-w-0 shrink-0 snap-start p-3.5 rounded-2xl {{ $isAlert ? 'bg-rose-50/90 border-rose-200' : 'bg-emerald-50/70 border-emerald-200/80' }} hover:shadow-md border transition">
                     <div class="flex items-center justify-between gap-2">
                         <button onclick="focusShipmentOnMap('{{ $ship->shipment_number }}')" class="text-sm font-extrabold text-slate-900 hover:text-rose-600 font-mono flex items-center gap-1.5">
                             <span class="w-6 h-6 rounded-lg bg-white border border-rose-200 flex items-center justify-center text-rose-500">
@@ -248,20 +248,20 @@
                         <input id="fxAmountInput" type="number" min="0" step="any" value="1000000"
                             oninput="calculateCurrencyConversion()"
                             class="w-full px-4 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 font-mono text-base font-extrabold focus:border-rose-400 outline-none shadow-sm">
-                        <div class="flex flex-wrap gap-1.5 mt-2">
-                            <button type="button" onclick="setFxAmount(100000)" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-[11px] font-mono font-bold text-rose-700">100 Rb</button>
-                            <button type="button" onclick="setFxAmount(1000000)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-mono font-bold text-amber-800">1 Jt</button>
-                            <button type="button" onclick="setFxAmount(10000000)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-[11px] font-mono font-bold text-emerald-700">10 Jt</button>
-                            <button type="button" onclick="setFxAmount(100)" class="px-2.5 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-[11px] font-mono font-bold text-violet-700">100</button>
+                        <div class="grid grid-cols-4 gap-1.5 mt-2">
+                            <button type="button" onclick="setFxAmount(100000)" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-[11px] font-mono font-bold text-rose-700">100 Rb</button>
+                            <button type="button" onclick="setFxAmount(1000000)" class="px-2 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-mono font-bold text-amber-800">1 Jt</button>
+                            <button type="button" onclick="setFxAmount(10000000)" class="px-2 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-[11px] font-mono font-bold text-emerald-700">10 Jt</button>
+                            <button type="button" onclick="setFxAmount(100)" class="px-2 py-1.5 rounded-lg bg-violet-100 hover:bg-violet-200 text-[11px] font-mono font-bold text-violet-700">100</button>
                         </div>
                     </div>
 
-                    <!-- From / Swap / To -->
-                    <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-end">
-                        <div class="sm:col-span-5">
-                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Dari Mata Uang</label>
+                    <!-- From / Swap / To (Side-by-side even on HP) -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-end">
+                        <div class="min-w-0">
+                            <label class="block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Dari</label>
                             <select id="fxFromSelect" onchange="calculateCurrencyConversion()"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
+                                class="w-full px-2.5 sm:px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
                                 @foreach($fxData['items'] ?? [] as $fx)
                                     <option value="{{ $fx['code'] }}" {{ $fx['code'] === 'IDR' ? 'selected' : '' }}>
                                         {{ $fx['code'] }} — {{ $fx['name'] }} ({{ $fx['country'] }})
@@ -270,17 +270,17 @@
                             </select>
                         </div>
 
-                        <div class="sm:col-span-1 flex justify-center">
+                        <div class="flex justify-center">
                             <button type="button" onclick="swapFxCurrencies()" title="Tukar Mata Uang"
                                 class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 hover:brightness-105 text-white flex items-center justify-center shadow transition">
                                 <i data-lucide="repeat" class="w-4 h-4"></i>
                             </button>
                         </div>
 
-                        <div class="sm:col-span-5">
-                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Ke Mata Uang</label>
+                        <div class="min-w-0">
+                            <label class="block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Ke</label>
                             <select id="fxToSelect" onchange="calculateCurrencyConversion()"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
+                                class="w-full px-2.5 sm:px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-slate-900 text-xs font-bold focus:border-rose-400 outline-none shadow-sm">
                                 @foreach($fxData['items'] ?? [] as $fx)
                                     <option value="{{ $fx['code'] }}" {{ $fx['code'] === 'USD' ? 'selected' : '' }}>
                                         {{ $fx['code'] }} — {{ $fx['name'] }} ({{ $fx['country'] }})
@@ -324,48 +324,48 @@
                     <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-[11px] font-mono font-bold text-emerald-700 border border-emerald-200">Open-Meteo Live</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                     @foreach($weatherHubs as $city => $w)
-                    <div class="p-4 rounded-2xl bg-white/90 hover:bg-white border border-emerald-200/70 flex items-center justify-between shadow-sm transition">
-                        <div>
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">{{ $city }} Air Hub</span>
-                            <div class="flex items-baseline gap-2 mt-1">
-                                <span class="text-2xl font-extrabold text-slate-900 font-mono">{{ $w['temperature_celsius'] ?? '--' }}°C</span>
-                                <span class="text-xs text-emerald-700 font-bold">{{ $w['condition_label'] ?? 'Stabil' }}</span>
+                    <div class="p-3 sm:p-4 rounded-2xl bg-white/90 hover:bg-white border border-emerald-200/70 flex items-center justify-between gap-2 shadow-sm transition">
+                        <div class="min-w-0">
+                            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-500 block truncate">{{ $city }} Hub</span>
+                            <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-0.5 sm:mt-1">
+                                <span class="text-lg sm:text-2xl font-extrabold text-slate-900 font-mono">{{ $w['temperature_celsius'] ?? '--' }}°C</span>
+                                <span class="text-[10px] sm:text-xs text-emerald-700 font-bold truncate">{{ $w['condition_label'] ?? 'Stabil' }}</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 font-mono">
+                            <p class="hidden sm:block text-[11px] text-slate-500 mt-1 font-mono">
                                 Kelembaban {{ $w['humidity_pct'] ?? '--' }}% • Angin {{ $w['wind_speed_kmh'] ?? '--' }} km/j
                             </p>
                         </div>
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-100 to-rose-100 border border-amber-200 flex items-center justify-center">
-                            <i data-lucide="{{ $w['icon_name'] ?? 'cloud-sun' }}" class="w-6 h-6 text-amber-500"></i>
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-100 to-rose-100 border border-amber-200 flex items-center justify-center">
+                            <i data-lucide="{{ $w['icon_name'] ?? 'cloud-sun' }}" class="w-5 h-5 sm:w-6 sm:h-6 text-amber-500"></i>
                         </div>
                     </div>
                     @endforeach
                 </div>
             </div>
 
-            <!-- Medical Cold-Chain Photographic Showcase (Warm Bright Editions) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+            <!-- Medical Cold-Chain Photographic Showcase (3 Sejajar di HP) -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-24 sm:h-32 group">
                     <img src="{{ asset('images/cryo-pastel.jpg') }}" alt="Cryogenic LN2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 font-mono">-196°C LN2 Vapor</span>
-                        <p class="text-xs font-extrabold text-white">Kriogenik Sel Punca &amp; CAR-T</p>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent p-2 sm:p-3.5 flex flex-col justify-end">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-200 font-mono">-196°C</span>
+                        <p class="text-[10px] sm:text-xs font-extrabold text-white leading-tight">Kriogenik</p>
                     </div>
                 </div>
-                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-24 sm:h-32 group">
                     <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Dry Ice Biopsy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-200 font-mono">-80°C Dry Ice</span>
-                        <p class="text-xs font-extrabold text-white">Biopsi Tumor &amp; Sampel RNA</p>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent p-2 sm:p-3.5 flex flex-col justify-end">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-200 font-mono">-80°C</span>
+                        <p class="text-[10px] sm:text-xs font-extrabold text-white leading-tight">Dry Ice</p>
                     </div>
                 </div>
-                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-32 group">
+                <div class="relative rounded-2xl overflow-hidden border-2 border-white shadow-lg h-24 sm:h-32 group">
                     <img src="{{ asset('images/logistics-air-warm.jpg') }}" alt="Air Cargo Warm" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent p-3.5 flex flex-col justify-end">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200 font-mono">2°C – 8°C Chilled</span>
-                        <p class="text-xs font-extrabold text-white">Kargo Udara &amp; Uji Klinis</p>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent p-2 sm:p-3.5 flex flex-col justify-end">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-200 font-mono">2–8°C</span>
+                        <p class="text-[10px] sm:text-xs font-extrabold text-white leading-tight">Kargo Udara</p>
                     </div>
                 </div>
             </div>
@@ -466,27 +466,27 @@
             </article>
             @endif
 
-            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="lg:col-span-6 grid grid-cols-2 gap-2.5 sm:gap-4">
                 @foreach($secondaryNews as $news)
                 <article class="rounded-2xl bg-gradient-to-br from-rose-50/70 to-amber-50/60 hover:from-rose-50 hover:to-amber-50 border border-rose-200/70 overflow-hidden flex flex-col transition group shadow-sm">
-                    <div class="relative h-32 overflow-hidden">
+                    <div class="relative h-24 sm:h-32 overflow-hidden">
                         <img src="{{ asset($news['image']) }}" alt="{{ $news['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute top-2.5 left-2.5">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 text-rose-600 border border-rose-200">
+                        <div class="absolute top-2 left-2">
+                            <span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold bg-white/90 text-rose-600 border border-rose-200">
                                 {{ $news['category'] }}
                             </span>
                         </div>
                     </div>
-                    <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-1.5 sm:gap-2">
                         <div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono mb-1">
-                                <span class="font-bold text-emerald-700">{{ $news['source'] }}</span>
-                                <span>{{ $news['published_at'] }}</span>
+                            <div class="flex items-center justify-between text-[9px] sm:text-[10px] text-slate-500 font-mono mb-1 gap-1">
+                                <span class="font-bold text-emerald-700 truncate">{{ $news['source'] }}</span>
+                                <span class="shrink-0 hidden sm:inline">{{ $news['published_at'] }}</span>
                             </div>
-                            <h4 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">{{ $news['title'] }}</h4>
-                            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">{{ $news['summary'] }}</p>
+                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">{{ $news['title'] }}</h4>
+                            <p class="hidden sm:line-clamp-2 text-xs text-slate-600 mt-1.5">{{ $news['summary'] }}</p>
                         </div>
-                        <a href="{{ $news['url'] }}" @if($news['is_live']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-800 mt-1">
+                        <a href="{{ $news['url'] }}" @if($news['is_live']) target="_blank" rel="noopener noreferrer" @endif class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-rose-600 hover:text-rose-800 mt-1">
                             <span>Buka Berita</span>
                             <i data-lucide="external-link" class="w-3 h-3"></i>
                         </a>
