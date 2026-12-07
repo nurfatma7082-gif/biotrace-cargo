@@ -42,9 +42,9 @@ class CurrencyService
         $apiRates = ['USD' => 1.0];
         $source = 'FALLBACK';
 
-        // 1. Primary: FloatRates live JSON (single fast global call, matches market IDR ~18,400)
+        // 1. Primary: FloatRates live JSON (single fast global call)
         try {
-            $resp = Http::timeout(5)->get('https://www.floatrates.com/daily/usd.json');
+            $resp = Http::timeout(8)->get('https://www.floatrates.com/daily/usd.json');
             if ($resp->successful()) {
                 $json = $resp->json() ?? [];
                 foreach (array_keys($meta) as $code) {
@@ -64,7 +64,27 @@ class CurrencyService
             Log::warning('FloatRates FX error: ' . $e->getMessage());
         }
 
-        // 2. Backup 1: Frankfurter (ECB) if primary unreachable
+        // 2. Backup 1: open.er-api.com (fills any missing currency or if FloatRates unreachable)
+        if (count($apiRates) < count($meta)) {
+            try {
+                $er = Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
+                if ($er->successful()) {
+                    $rates = $er->json('rates') ?? [];
+                    foreach (array_keys($meta) as $code) {
+                        if (! isset($apiRates[$code]) && isset($rates[$code])) {
+                            $apiRates[$code] = (float) $rates[$code];
+                        }
+                    }
+                    if ($source !== 'LIVE_API' && isset($apiRates['IDR'])) {
+                        $source = 'LIVE_API';
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Open ER FX error: ' . $e->getMessage());
+            }
+        }
+
+        // 3. Backup 2: Frankfurter (ECB) if both above failed
         if ($source !== 'LIVE_API') {
             try {
                 $ecb = Http::timeout(4)->get('https://api.frankfurter.dev/v1/latest?base=USD');
@@ -81,26 +101,6 @@ class CurrencyService
                 }
             } catch (\Throwable $e) {
                 Log::warning('Frankfurter FX error: ' . $e->getMessage());
-            }
-        }
-
-        // 3. Backup 2: open.er-api.com for any remaining missing currencies
-        if (count($apiRates) < count($meta)) {
-            try {
-                $er = Http::timeout(4)->get('https://open.er-api.com/v6/latest/USD');
-                if ($er->successful()) {
-                    $rates = $er->json('rates') ?? [];
-                    foreach (array_keys($meta) as $code) {
-                        if (! isset($apiRates[$code]) && isset($rates[$code])) {
-                            $apiRates[$code] = (float) $rates[$code];
-                        }
-                    }
-                    if ($source !== 'LIVE_API' && isset($apiRates['IDR'])) {
-                        $source = 'LIVE_API';
-                    }
-                }
-            } catch (\Throwable $e) {
-                Log::warning('Open ER FX error: ' . $e->getMessage());
             }
         }
 
