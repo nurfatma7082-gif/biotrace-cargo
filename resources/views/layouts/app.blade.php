@@ -132,11 +132,13 @@
                         <span>Pengecualian Suhu</span>
                     </a>
 
+                    @if(Auth::user()->isAdmin())
                     <a href="{{ route('reports.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('reports.*') ? 'bg-gradient-to-r from-rose-400 via-pink-400 to-amber-400 text-white shadow-md shadow-rose-200' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700' }}">
                         <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
                         <span>Laporan Manajemen</span>
                     </a>
+                    @endif
 
                     @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                     <p class="px-3 pt-4 mb-2 text-[11px] font-bold uppercase tracking-widest text-emerald-600/80">Infrastruktur Logistik</p>

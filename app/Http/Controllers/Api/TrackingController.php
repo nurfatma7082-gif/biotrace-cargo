@@ -15,6 +15,8 @@ class TrackingController extends Controller
      */
     public function latest(Request $request)
     {
+        $user = $request->user();
+
         $shipments = Shipment::with([
             'origin',
             'destination',
@@ -22,7 +24,10 @@ class TrackingController extends Controller
             'items',
             'trackingEvents' => fn ($q) => $q->with('location')->orderBy('event_time', 'asc'),
             'openExceptions',
-        ])->latest()->get();
+        ])
+            ->when($user && $user->isCustomer(), fn ($q) => $q->where('customer_id', $user->id))
+            ->latest()
+            ->get();
 
         $payload = $shipments->map(function (Shipment $s) {
             $events = $s->trackingEvents;

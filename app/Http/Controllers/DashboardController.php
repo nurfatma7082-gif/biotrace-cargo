@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Carrier;
+use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\TrackingEvent;
@@ -27,6 +29,7 @@ class DashboardController extends Controller
             $query->where('customer_id', $user->id);
         }
 
+        // 5 Core KPI metrics (matching executive dashboard layout)
         $totalShipments = (clone $query)->count();
         $inTransitCount = (clone $query)->whereIn('status', ['IN_TRANSIT', 'PICKED_UP', 'OUT_FOR_DELIVERY', 'CUSTOMS_HOLD'])->count();
         $deliveredCount = (clone $query)->where('status', 'DELIVERED')->count();
@@ -52,6 +55,35 @@ class DashboardController extends Controller
             ->pluck('count', 'storage_temp')
             ->toArray();
 
+        // Delay rate breakdown by Carrier (for Donut Chart)
+        $allScopedShipments = (clone $query)->with('carrier')->get();
+        $carrierDelayStats = Carrier::all()->map(function (Carrier $carrier) use ($allScopedShipments) {
+            $handled = $allScopedShipments->where('carrier_id', $carrier->id);
+            $total = $handled->count();
+            $delayed = $handled->where('is_delayed', true)->count();
+            $rate = $total > 0 ? round(($delayed / $total) * 100, 1) : 0.0;
+
+            return [
+                'name' => $carrier->name,
+                'code' => $carrier->code,
+                'total' => $total,
+                'delayed' => $delayed,
+                'delay_rate' => $rate,
+            ];
+        })->values();
+
+        $avgDelayRate = $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0.0;
+
+        // Recent Shipments table (matching bottom table in reference UI)
+        $recentShipments = (clone $query)
+            ->with(['customer', 'carrier', 'origin', 'destination', 'items', 'latestTrackingEvent', 'openExceptions'])
+            ->latest()
+            ->take(8)
+            ->get();
+
+        $activeShipments = $recentShipments->take(6);
+
+        // Recent tracking events
         $recentEventsQuery = TrackingEvent::with(['shipment', 'location', 'recordedBy'])
             ->latest('event_time')
             ->take(6);
@@ -63,11 +95,19 @@ class DashboardController extends Controller
         }
         $recentEvents = $recentEventsQuery->get();
 
-        $activeShipments = (clone $query)
-            ->with(['origin', 'destination', 'carrier', 'items', 'latestTrackingEvent', 'openExceptions'])
-            ->latest()
-            ->take(6)
-            ->get();
+        // Role-specific operational panels
+        $customerNotifications = $user->isCustomer()
+            ? Notification::with('shipment')->where('user_id', $user->id)->latest()->take(5)->get()
+            : collect();
+
+        $operatorQueue = $user->isOperator()
+            ? Shipment::with(['origin', 'destination', 'carrier', 'items', 'openExceptions'])
+                ->whereIn('status', ['REGISTERED', 'CRYOPACKED', 'PICKED_UP', 'IN_TRANSIT', 'CUSTOMS_HOLD', 'OUT_FOR_DELIVERY'])
+                ->orderByDesc('is_delayed')
+                ->latest()
+                ->take(5)
+                ->get()
+            : collect();
 
         $weatherHubs = $this->weatherService->getMultipleHubs([
             'Jakarta' => ['lat' => -6.1970, 'lng' => 106.8480, 'key' => 'jakarta_hub'],
@@ -80,6 +120,7 @@ class DashboardController extends Controller
         $globalNews = $this->newsService->getGlobalMedicalNews();
 
         return view('dashboard.index', compact(
+            'user',
             'totalShipments',
             'inTransitCount',
             'deliveredCount',
@@ -87,8 +128,13 @@ class DashboardController extends Controller
             'openExceptionsCount',
             'statusBreakdown',
             'tempBreakdown',
-            'recentEvents',
+            'carrierDelayStats',
+            'avgDelayRate',
+            'recentShipments',
             'activeShipments',
+            'recentEvents',
+            'customerNotifications',
+            'operatorQueue',
             'weatherHubs',
             'fxData',
             'globalNews'

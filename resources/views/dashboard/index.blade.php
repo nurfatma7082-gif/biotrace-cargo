@@ -3,61 +3,127 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
 
-    <!-- 1. TOP HERO BANNER: Operasi Rantai Dingin Medis (Tetap di Atas, Tema Cerah) -->
+    <!-- 1. TOP HERO BANNER: Disesuaikan per Peran (Customer / Operator / Admin) -->
     <section class="relative overflow-hidden rounded-2xl sm:rounded-[28px] border-2 border-white shadow-xl shadow-rose-200/50 bg-white/85 backdrop-blur-xl">
         <img src="{{ asset('images/hero-medical-soft.jpg') }}" alt="Operasi Rantai Dingin Medis" class="absolute inset-0 w-full h-full object-cover opacity-25">
         <div class="absolute inset-0 bg-gradient-to-r from-rose-50/95 via-amber-50/85 to-emerald-50/85"></div>
 
         <div class="relative p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
             <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span>Pusat Komando Telemetri Medis Global</span>
-                </div>
-                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                    Operasi Rantai Dingin Medis
-                </h1>
-                <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    Pemantauan suhu spesimen klinis secara real-time, pelacakan GPS rute lintas benua, konversi valas transaksi global, serta cuaca &amp; berita kesehatan terkini.
-                </p>
+                @if(Auth::user()->isAdmin())
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>Pusat Kontrol Eksekutif &amp; Audit Manajemen</span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                        Dashboard Eksekutif BioTrace
+                    </h1>
+                    <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Kendali penuh rantai dingin global, performa ketepatan carrier, laporan manajemen eksekutif &amp; audit GxP, serta pemantauan suhu lintas benua.
+                    </p>
+                @elseif(Auth::user()->isOperator())
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>Meja Operasi Lapangan &amp; Kurir Cold-Chain</span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                        Operasional Lapangan &amp; Pemantauan Transit
+                    </h1>
+                    <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Kelola pergerakan armada aktif, catat scan titik kontrol suhu di transit hub, dan tangani keterlambatan atau pengecualian secara cepat.
+                    </p>
+                @else
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 sm:mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>Portal Pemantauan Spesimen • {{ Auth::user()->organization ?? Auth::user()->name }}</span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                        Pelacakan Spesimen Klinis Anda
+                    </h1>
+                    <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Pantau posisi GPS, kepatuhan suhu kriogenik, riwayat transit, dan notifikasi kedatangan kiriman milik instansi Anda secara real-time.
+                    </p>
+                @endif
             </div>
 
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
-                <a href="{{ route('shipments.index') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
-                    <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
-                    <span>Daftar Manifes</span>
-                </a>
-                @if(!Auth::user()->isCustomer())
-                <a href="{{ route('shipments.create') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Kirim Baru</span>
-                </a>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                @if(Auth::user()->isCustomer())
+                    <form action="{{ route('shipments.index') }}" method="GET" class="flex items-center gap-2 bg-white/95 border border-rose-200 rounded-xl px-3 py-1.5 shadow-sm">
+                        <i data-lucide="search" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                        <input type="text" name="q" placeholder="Cari No. Resi (BIO-...)" class="w-36 sm:w-44 text-xs font-semibold text-slate-800 bg-transparent border-0 focus:ring-0 p-0 placeholder-slate-400">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold hover:bg-rose-600 transition">Lacak</button>
+                    </form>
+                    <a href="{{ route('shipments.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
+                        <span>Kiriman Saya</span>
+                    </a>
+                    <a href="{{ route('exceptions.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-800 bg-amber-50/90 hover:bg-amber-100 border border-amber-200 shadow-sm transition">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                        <span>Insiden Suhu</span>
+                    </a>
+                @elseif(Auth::user()->isOperator())
+                    <a href="{{ route('shipments.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
+                        <span>Daftar Manifes</span>
+                    </a>
+                    <a href="{{ route('exceptions.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-800 bg-amber-50/90 hover:bg-amber-100 border border-amber-200 shadow-sm transition">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                        <span>Pengecualian Suhu</span>
+                    </a>
+                    <a href="{{ route('shipments.create') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Kirim Baru</span>
+                    </a>
+                @else
+                    <a href="{{ route('reports.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-violet-800 bg-violet-50/95 hover:bg-violet-100 border border-violet-200 shadow-sm transition">
+                        <i data-lucide="file-bar-chart-2" class="w-4 h-4 text-violet-600"></i>
+                        <span>Laporan Manajemen</span>
+                    </a>
+                    <a href="{{ route('shipments.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white/90 hover:bg-white border border-rose-200 shadow-sm transition">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i>
+                        <span>Daftar Manifes</span>
+                    </a>
+                    <a href="{{ route('shipments.create') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-lg shadow-rose-300/50 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Kirim Baru</span>
+                    </a>
                 @endif
             </div>
         </div>
     </section>
 
-    <!-- 2. KPI CARDS ROW (2x2 Rapi di HP, 4 Kolom di Desktop) -->
-    <section class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+    <!-- 2. 5 KPI CARDS ROW (Total, Dalam Perjalanan, Terkirim, Tertunda, Pengecualian) -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-4">
         <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-rose-400 to-pink-500 text-white shadow-lg shadow-rose-200/70 border border-rose-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-rose-50 truncate">Total Dipantau</p>
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-rose-50 truncate">Total Pengiriman</p>
                 <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $totalShipments }}</p>
-                <p class="text-[10px] sm:text-xs text-rose-50/90 mt-0.5 truncate">Koridor klinis</p>
+                <p class="text-[10px] sm:text-xs text-rose-50/90 mt-0.5 truncate">{{ Auth::user()->isCustomer() ? 'Milik instansi' : 'Koridor klinis' }}</p>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="boxes" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="boxes" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+            </div>
+        </div>
+
+        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-sky-400 to-blue-500 text-white shadow-lg shadow-sky-200/70 border border-sky-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sky-50 truncate">Dalam Perjalanan</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $inTransitCount }}</p>
+                <p class="text-[10px] sm:text-xs text-sky-50/90 mt-0.5 truncate">Telemetry live</p>
+            </div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="plane-takeoff" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
             </div>
         </div>
 
         <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-200/70 border border-emerald-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-50 truncate">Berjalan Aktif</p>
-                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $inTransitCount }}</p>
-                <p class="text-[10px] sm:text-xs text-emerald-50/90 mt-0.5 truncate">Telemetry live</p>
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-50 truncate">Terkirim</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $deliveredCount }}</p>
+                <p class="text-[10px] sm:text-xs text-emerald-50/90 mt-0.5 truncate">Selesai aman</p>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="plane-takeoff" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="package-check" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
             </div>
         </div>
 
@@ -67,20 +133,166 @@
                 <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $delayedCount }}</p>
                 <p class="text-[10px] sm:text-xs text-amber-50/95 mt-0.5 truncate">{{ $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0 }}% volume</p>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="clock-alert" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="clock-alert" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
             </div>
         </div>
 
-        <div class="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-lg shadow-violet-200/70 border border-violet-200 flex items-center justify-between gap-2">
+        <div class="col-span-2 sm:col-span-1 rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-violet-400 to-purple-500 text-white shadow-lg shadow-violet-200/70 border border-violet-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-violet-50 truncate">Pengecualian</p>
                 <p class="text-2xl sm:text-3xl font-extrabold mt-0.5 sm:mt-1 font-mono">{{ $openExceptionsCount }}</p>
                 <p class="text-[10px] sm:text-xs text-violet-50/90 mt-0.5 truncate">Butuh mitigasi</p>
             </div>
-            <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
-                <i data-lucide="shield-alert" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
             </div>
+        </div>
+    </section>
+
+    <!-- 2B. ANALYTICS CHARTS & ROLE-SPECIFIC ACTION PANEL (Sesuai Referensi + Peran) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <!-- Chart 1: Pengiriman per Status (5 cols) -->
+        <div class="lg:col-span-5 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-5 sm:p-6 shadow-xl shadow-rose-100/70 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Pengiriman per Status</h2>
+                    <p class="text-xs text-slate-600">Ringkasan status seluruh manifes {{ Auth::user()->isCustomer() ? 'instansi Anda' : 'aktif' }}</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-right shrink-0">
+                    <span class="block text-lg font-extrabold font-mono text-sky-700 leading-none">{{ $totalShipments }}</span>
+                    <span class="text-[10px] font-bold text-sky-600">Total Kiriman</span>
+                </div>
+            </div>
+            <div class="h-48 sm:h-52">
+                <canvas id="statusBarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Tingkat Keterlambatan per Carrier (Admin/Op) OR Kepatuhan Suhu (Customer) (4 cols) -->
+        <div class="lg:col-span-4 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-5 sm:p-6 shadow-xl shadow-amber-100/70 flex flex-col justify-between">
+            @if(!Auth::user()->isCustomer())
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Keterlambatan per Carrier</h2>
+                        <p class="text-xs text-slate-600">Distribusi delay rate antar mitra logistik</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold font-mono border border-amber-200">{{ $avgDelayRate }}% Avg</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-3">
+                    <div class="col-span-6 h-44 relative flex items-center justify-center">
+                        <canvas id="carrierDelayChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-lg font-extrabold font-mono text-slate-900">{{ $avgDelayRate }}%</span>
+                            <span class="text-[9px] font-bold uppercase text-slate-500">Avg Delay</span>
+                        </div>
+                    </div>
+                    <div class="col-span-6 space-y-2 max-h-44 overflow-y-auto pr-1">
+                        @foreach($carrierDelayStats as $idx => $cd)
+                            <div class="flex items-center justify-between gap-2 text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="font-bold text-slate-800 truncate">{{ $cd['name'] }}</span>
+                                <span class="font-mono font-extrabold {{ $cd['delay_rate'] > 0 ? 'text-amber-600' : 'text-emerald-600' }} shrink-0">{{ $cd['delay_rate'] }}%</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Integritas Rantai Dingin Anda</h2>
+                        <p class="text-xs text-slate-600">Kepatuhan suhu &amp; ketepatan waktu instansi</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold font-mono border border-emerald-200">
+                        {{ $totalShipments > 0 ? round((($totalShipments - $delayedCount) / $totalShipments) * 100, 1) : 100 }}% Tepat Waktu
+                    </span>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">Cryo LN2 (-196°C)</span>
+                        <span class="font-mono font-extrabold text-rose-600">{{ $tempBreakdown['CRYO_LN2'] ?? 0 }} kiriman</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-violet-50 border border-violet-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">Dry Ice (-80°C)</span>
+                        <span class="font-mono font-extrabold text-violet-600">{{ $tempBreakdown['DRY_ICE'] ?? 0 }} kiriman</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">Chilled (2°C – 8°C)</span>
+                        <span class="font-mono font-extrabold text-emerald-600">{{ $tempBreakdown['CHILLED'] ?? 0 }} kiriman</span>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <!-- Panel 3: Role-Specific Action Center (3 cols) -->
+        <div class="lg:col-span-3 rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-5 shadow-xl shadow-violet-100/70 flex flex-col justify-between">
+            @if(Auth::user()->isAdmin())
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-extrabold text-slate-900">Kendali Eksekutif</h2>
+                        <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase">Admin Only</span>
+                    </div>
+                    <div class="space-y-2">
+                        <a href="{{ route('reports.index') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 hover:from-rose-100 hover:to-amber-100 border border-rose-200 transition text-xs font-bold text-slate-800">
+                            <span class="flex items-center gap-2"><i data-lucide="file-bar-chart-2" class="w-4 h-4 text-rose-500"></i> Laporan Manajemen</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                        <a href="{{ route('carriers.index') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 transition text-xs font-bold text-slate-800">
+                            <span class="flex items-center gap-2"><i data-lucide="plane" class="w-4 h-4 text-emerald-600"></i> Carrier Bersertifikat</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                        <a href="{{ route('locations.index') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-violet-50/70 hover:bg-violet-100/80 border border-violet-200 transition text-xs font-bold text-slate-800">
+                            <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4 text-violet-600"></i> Fasilitas &amp; Hub</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                    </div>
+                </div>
+                <a href="{{ route('reports.export') }}" class="mt-3 w-full inline-flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Unduh Audit CSV</span>
+                </a>
+            @elseif(Auth::user()->isOperator())
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-extrabold text-slate-900">Antrean Tugas Kurir</h2>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold font-mono">{{ $operatorQueue->count() }} Aktif</span>
+                    </div>
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                        @forelse($operatorQueue as $op)
+                            <a href="{{ route('shipments.show', $op) }}" class="block p-2.5 rounded-xl border {{ $op->is_delayed ? 'bg-amber-50/90 border-amber-200' : 'bg-slate-50 border-slate-100' }} hover:border-rose-300 transition">
+                                <div class="flex items-center justify-between text-xs font-extrabold text-slate-900">
+                                    <span>{{ $op->shipment_number }}</span>
+                                    <span class="text-[10px] {{ $op->is_delayed ? 'text-rose-600' : 'text-emerald-600' }}">{{ str_replace('_', ' ', $op->status) }}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 truncate mt-0.5">{{ $op->origin?->city_code }} → {{ $op->destination?->city_code }} • {{ $op->carrier?->name }}</p>
+                            </a>
+                        @empty
+                            <p class="text-xs text-slate-500 py-6 text-center">Semua antrean transit telah tuntas.</p>
+                        @endforelse
+                    </div>
+                </div>
+            @else
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-extrabold text-slate-900">Notifikasi Instansi</h2>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold font-mono">{{ $customerNotifications->count() }} Info</span>
+                    </div>
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                        @forelse($customerNotifications as $notif)
+                            <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 text-xs">
+                                <p class="font-extrabold text-slate-900 truncate">{{ $notif->title ?? 'Pembaruan Pengiriman' }}</p>
+                                <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5">{{ $notif->message }}</p>
+                                <span class="text-[10px] text-slate-400 block mt-1">{{ $notif->created_at?->diffForHumans() }}</span>
+                            </div>
+                        @empty
+                            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-center">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 mx-auto mb-1"></i>
+                                <p class="text-xs font-bold text-emerald-800">Semua spesimen aman</p>
+                                <p class="text-[11px] text-emerald-700/80 mt-0.5">Tidak ada peringatan suhu aktif pada akun Anda.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -217,6 +429,79 @@
                 <div class="text-center py-8 text-slate-500 text-sm">Belum ada pengiriman aktif.</div>
                 @endforelse
             </div>
+        </div>
+    </section>
+
+    <!-- 3B. TABEL PENGIRIMAN TERBARU (Recent Shipments Table) -->
+    <section class="rounded-3xl bg-white/85 backdrop-blur-xl border-2 border-white p-5 sm:p-6 shadow-xl shadow-rose-100/70">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pengiriman Terbaru</h2>
+                <p class="text-xs text-slate-600">{{ Auth::user()->isCustomer() ? 'Manifes pengiriman terbaru milik instansi Anda' : 'Ikhtisar langsung seluruh pergerakan pengiriman rantai dingin' }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                @if(Auth::user()->isAdmin())
+                <a href="{{ route('reports.export') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition border border-slate-200">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Ekspor CSV</span>
+                </a>
+                @endif
+                <a href="{{ route('shipments.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition border border-rose-200">
+                    <span>Lihat Semua</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto -mx-2 px-2">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                    <tr class="border-b border-rose-100 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <th class="py-2.5 pr-3">No. Pengiriman</th>
+                        <th class="py-2.5 px-3">Klien / Instansi</th>
+                        <th class="py-2.5 px-3">Carrier</th>
+                        <th class="py-2.5 px-3">Moda</th>
+                        <th class="py-2.5 px-3">Asal → Tujuan</th>
+                        <th class="py-2.5 px-3">ETA</th>
+                        <th class="py-2.5 pl-3 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-rose-50 text-xs">
+                    @forelse($recentShipments as $ship)
+                        @php
+                            $etaDate = $ship->estimated_arrival ?? $ship->expected_arrival;
+                            $statusLabel = $ship->is_delayed ? 'DELAYED' : $ship->status;
+                            $badgeClass = match($statusLabel) {
+                                'DELIVERED' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                                'DELAYED', 'EXCEPTION' => 'bg-rose-100 text-rose-800 border-rose-200',
+                                'CUSTOMS_HOLD' => 'bg-amber-100 text-amber-800 border-amber-200',
+                                default => 'bg-sky-100 text-sky-800 border-sky-200',
+                            };
+                        @endphp
+                        <tr class="hover:bg-rose-50/40 transition">
+                            <td class="py-3 pr-3 font-mono font-extrabold">
+                                <a href="{{ route('shipments.show', $ship) }}" class="text-rose-600 hover:underline">{{ $ship->shipment_number }}</a>
+                            </td>
+                            <td class="py-3 px-3 font-semibold text-slate-800">{{ $ship->customer?->organization ?? $ship->customer?->name ?? '—' }}</td>
+                            <td class="py-3 px-3 text-slate-700">{{ $ship->carrier?->name ?? '—' }}</td>
+                            <td class="py-3 px-3">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">{{ $ship->transport_mode ?? 'AIR' }}</span>
+                            </td>
+                            <td class="py-3 px-3 font-mono text-slate-700">{{ $ship->origin?->city_code }} → {{ $ship->destination?->city_code }}</td>
+                            <td class="py-3 px-3 text-slate-600">{{ $etaDate ? $etaDate->format('d M Y, H:i') : '—' }}</td>
+                            <td class="py-3 pl-3 text-right">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold border {{ $badgeClass }}">
+                                    {{ str_replace('_', ' ', $statusLabel) }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-slate-500">Belum ada data pengiriman terbaru.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
 
@@ -611,7 +896,7 @@
         if (manual && statusEl) statusEl.textContent = 'Menyinkronkan API...';
 
         try {
-            const res = await fetch('{{ url("api/shipments/tracking/latest") }}', { cache: 'no-store' });
+            const res = await fetch('{{ route("dashboard.tracking.latest") }}', { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
 
@@ -901,38 +1186,109 @@
         }
     }
 
-    const ctx = document.getElementById('tempChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Cryo LN2 (-196°C)', 'Dry Ice (-80°C)', 'Chilled (2–8°C)'],
-            datasets: [{
-                data: [
-                    {{ $tempBreakdown['CRYO_LN2'] ?? 0 }},
-                    {{ $tempBreakdown['DRY_ICE'] ?? 0 }},
-                    {{ $tempBreakdown['CHILLED'] ?? 0 }}
-                ],
-                backgroundColor: ['#fb7185', '#a78bfa', '#34d399'],
-                borderColor: '#ffffff',
-                borderWidth: 3,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '64%',
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: '#334155',
-                        padding: 14,
-                        font: { size: 12, weight: '700' }
+    const statusBarEl = document.getElementById('statusBarChart');
+    if (statusBarEl) {
+        new Chart(statusBarEl.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Dalam Perjalanan', 'Terkirim', 'Tertunda', 'Pengecualian'],
+                datasets: [{
+                    label: 'Jumlah Kiriman',
+                    data: [
+                        {{ $inTransitCount }},
+                        {{ $deliveredCount }},
+                        {{ $delayedCount }},
+                        {{ $openExceptionsCount }}
+                    ],
+                    backgroundColor: ['#38bdf8', '#34d399', '#fb923c', '#f43f5e'],
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barPercentage: 0.62,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: '#64748b', font: { size: 11, weight: '600' } },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    x: {
+                        ticks: { color: '#334155', font: { size: 11, weight: '700' } },
+                        grid: { display: false }
                     }
                 }
             }
-        }
-    });
+        });
+    }
+
+    @if(!Auth::user()->isCustomer())
+    const carrierDelayEl = document.getElementById('carrierDelayChart');
+    if (carrierDelayEl) {
+        const carrierLabels = @json($carrierDelayStats->pluck('name')->values());
+        const carrierRates = @json($carrierDelayStats->pluck('delay_rate')->map(fn($r) => max((float) $r, 0.1))->values());
+        new Chart(carrierDelayEl.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: carrierLabels,
+                datasets: [{
+                    data: carrierRates,
+                    backgroundColor: ['#fb7185', '#fbbf24', '#38bdf8', '#a78bfa', '#34d399'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+    @endif
+
+    const tempChartEl = document.getElementById('tempChart');
+    if (tempChartEl) {
+        new Chart(tempChartEl.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Cryo LN2 (-196°C)', 'Dry Ice (-80°C)', 'Chilled (2–8°C)'],
+                datasets: [{
+                    data: [
+                        {{ $tempBreakdown['CRYO_LN2'] ?? 0 }},
+                        {{ $tempBreakdown['DRY_ICE'] ?? 0 }},
+                        {{ $tempBreakdown['CHILLED'] ?? 0 }}
+                    ],
+                    backgroundColor: ['#fb7185', '#a78bfa', '#34d399'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#334155',
+                            padding: 14,
+                            font: { size: 12, weight: '700' }
+                        }
+                    }
+                }
+            }
+        });
+    }
 </script>
 @endpush
 @endsection

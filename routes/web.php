@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
+    Route::get('/dashboard/tracking-latest', [\App\Http\Controllers\Api\TrackingController::class, 'latest'])->name('dashboard.tracking.latest');
 
     // Shipments
     Route::resource('shipments', ShipmentController::class)->except(['edit', 'update']);

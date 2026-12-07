@@ -16,6 +16,10 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Akses ditolak: Laporan Manajemen hanya dapat diakses oleh Admin.');
+        }
+
         $shipmentsQuery = $this->buildFilteredQuery($request);
         $shipments = (clone $shipmentsQuery)
             ->with(['customer', 'carrier', 'origin', 'destination', 'items', 'openExceptions', 'latestTrackingEvent'])
@@ -96,6 +100,10 @@ class ReportController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Akses ditolak: Ekspor Laporan Manajemen hanya untuk Admin.');
+        }
+
         $shipments = $this->buildFilteredQuery($request)
             ->with(['customer', 'carrier', 'origin', 'destination', 'items', 'latestTrackingEvent'])
             ->latest()
