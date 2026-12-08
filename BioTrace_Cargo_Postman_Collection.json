@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "BioTrace Cargo REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Koleksi Postman resmi untuk pengujian REST API BioTrace Cargo (Public & Sanctum Protected)."
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://biotrace-web-production.up.railway.app" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login (Get Sanctum Token)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/api/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@biotrace.io\",\n  \"password\": \"password\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "Public - Tracking Latest",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/api/shipments/tracking/latest"
+      }
+    },
+    {
+      "name": "Shipments - List (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/shipments"
+      }
+    },
+    {
+      "name": "Shipments - Detail (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/shipments/1"
+      }
+    },
+    {
+      "name": "Tracking - List Events (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/shipments/1/tracking"
+      }
+    },
+    {
+      "name": "Exceptions - List (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/shipments/1/exceptions"
+      }
+    },
+    {
+      "name": "Carriers - List (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/carriers"
+      }
+    },
+    {
+      "name": "Locations - List (Sanctum)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/locations"
+      }
+    }
+  ]
+}

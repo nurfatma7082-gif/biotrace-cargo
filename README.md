@@ -1,66 +1,87 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BioTrace Cargo — Medical Cold-Chain Logistics & Telemetry Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform pelacakan dan pemantauan rantai dingin medis (*biomedical cold-chain logistics*) berbasis **Laravel 10**, **Tailwind CSS**, **Leaflet.js**, dan **Chart.js** untuk memantau pengiriman spesimen klinis (`CRYO_LN2 -196°C`, `DRY_ICE -80°C`, `CHILLED 2–8°C`) lintas moda udara, darat, dan laut.
 
-## About Laravel
+- **Live Hosting URL:** https://biotrace-web-production.up.railway.app
+- **Repository GitHub:** https://github.com/nurfatma7082-gif/biotrace-cargo
+- **Postman Collection:** [BioTrace_Cargo_Postman_Collection.json](BioTrace_Cargo_Postman_Collection.json)
+- **Riwayat Pengerjaan:** [CHANGELOG.md](CHANGELOG.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Akun Demo (Seeded Accounts)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Peran (`Role`) | Email | Password | Hak Akses Utama |
+| :--- | :--- | :--- | :--- |
+| **ADMIN** | `admin@biotrace.io` | `password` | Dashboard eksekutif, Laporan Manajemen & ekspor CSV (`/reports`), Manajemen Pengguna & Peran (`/admin/users`), Audit Log (`/admin/audit-logs`), Carrier, Fasilitas |
+| **OPERATOR** | `operator@biotrace.io` | `password` | Meja Tugas Kurir, registrasi pengiriman, catat checkpoint & suhu, update status/ETA, tindak lanjut pengecualian suhu |
+| **CUSTOMER** | `rscm.lab@biotrace.io` | `password` | Portal instansi sendiri (RSUPN Cipto Mangunkusumo), pencarian resi, peta & tabel terfilter khusus milik klien |
 
-## Learning Laravel
+*(Quick Login juga tersedia langsung pada halaman `/login`.)*
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Arsitektur Sistem & Alur Peran (RBAC)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend:** Laravel 10 (PHP 8.1), Eloquent ORM, Laravel Sanctum (API token), Middleware `EnsureUserRole` (`role:ADMIN`, `role:ADMIN,OPERATOR`).
+- **Frontend:** Blade Templates, Tailwind CSS, Lucide Icons, Chart.js (`statusBarChart`, `carrierDelayChart`, `tempChart`), Leaflet.js + OpenStreetMap / Esri.
+- **Layanan Eksternal:**
+  - **Open-Meteo API:** Cuaca hub transit (Jakarta, Singapura, Tokyo, Frankfurt).
+  - **FloatRates API:** Kurs valas *real-time* (IDR ↔ mata uang global).
+  - **Google News RSS:** Berita kesehatan global terkini.
+- **Database:** 9 tabel relasional (`users`, `carriers`, `locations`, `shipments`, `shipment_items`, `tracking_events`, `shipment_exceptions`, `notifications`, `audit_logs`).
 
-## Laravel Sponsors
+### Entity Relationship Diagram (ERD)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```mermaid
+erDiagram
+    users ||--o{ shipments : "customer_id"
+    carriers ||--o{ shipments : "carrier_id"
+    locations ||--o{ shipments : "origin_id / destination_id"
+    shipments ||--o{ shipment_items : "shipment_id"
+    shipments ||--o{ tracking_events : "shipment_id"
+    users ||--o{ tracking_events : "recorded_by_user_id"
+    locations ||--o{ tracking_events : "location_id"
+    shipments ||--o{ shipment_exceptions : "shipment_id"
+    users ||--o{ notifications : "user_id"
+    shipments ||--o{ notifications : "shipment_id"
+    users ||--o{ audit_logs : "user_id"
+```
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Dokumentasi REST API (`/api/*`)
 
-## Contributing
+| Method | Endpoint | Auth | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/register` | Public | Registrasi akun baru + token Sanctum |
+| `POST` | `/api/login` | Public | Login + menghasilkan Bearer Token |
+| `GET` | `/api/shipments/tracking/latest` | Public | Koordinat & status rute terbaru untuk peta |
+| `GET` | `/api/telemetry/live` | Public | Feed telemetri & cuaca hub |
+| `GET` | `/api/news/live` | Public | Feed berita medis global |
+| `GET` | `/api/user` | Sanctum | Profil user terautentikasi |
+| `GET` / `POST` | `/api/shipments` | Sanctum | Daftar & buat pengiriman baru (validasi JSON) |
+| `GET` / `PATCH` / `DELETE` | `/api/shipments/{id}` | Sanctum | Detail, update, dan hapus pengiriman |
+| `GET` / `POST` | `/api/shipments/{id}/tracking` | Sanctum | Riwayat & pencatatan checkpoint suhu |
+| `GET` / `POST` | `/api/shipments/{id}/exceptions` | Sanctum | Daftar & pelaporan insiden/exception |
+| `PATCH` | `/api/exceptions/{id}` | Sanctum | Pembaruan status penanganan exception |
+| `GET` / `POST` | `/api/carriers` | Sanctum | Daftar & tambah carrier |
+| `GET` / `POST` | `/api/locations` | Sanctum | Daftar & tambah lokasi fasilitas/hub |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Menjalankan Secara Lokal & Pengujian Otomatis
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-## Security Vulnerabilities
+Jalankan automated test suite:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+```
