@@ -1,0 +1,128 @@
+================================================================================
+MANUAL INSTALASI PROYEK WEB — BIOTRACE CARGO PLATFORM
+(Medical Cold-Chain Logistics & Telemetry Platform)
+================================================================================
+
+Live Hosting URL : https://biotrace-web-production.up.railway.app
+Repository GitHub: https://github.com/nurfatma7082-gif/biotrace-cargo
+
+--------------------------------------------------------------------------------
+1. PRASYARAT SISTEM (REQUIREMENTS)
+--------------------------------------------------------------------------------
+Pastikan perangkat komputer/laptop sudah terpasang:
+- PHP >= 8.1 (dengan ekstensi: pdo_sqlite / pdo_mysql, mbstring, openssl,
+  curl, json, fileinfo, tokenizer, xml)
+- Composer (https://getcomposer.org)
+- Git (https://git-scm.com)
+- Node.js & NPM (opsional, hanya jika ingin kompilasi ulang aset Vite)
+- Database: SQLite (bawaan PHP, paling praktis) atau MySQL/MariaDB (Laragon/XAMPP)
+
+--------------------------------------------------------------------------------
+2. LANGKAH INSTALASI & MENJALANKAN PROYEK DI KOMPUTER LOKAL
+--------------------------------------------------------------------------------
+
+Langkah 1: Clone Repository dari GitHub
+--------------------------------------
+Buka Terminal / Command Prompt / PowerShell, lalu jalankan:
+
+    git clone https://github.com/nurfatma7082-gif/biotrace-cargo.git
+    cd biotrace-cargo
+
+
+Langkah 2: Instalasi Dependensi PHP (Laravel)
+---------------------------------------------
+    composer install
+
+
+Langkah 3: Salin File Konfigurasi Environment (.env)
+----------------------------------------------------
+Di Windows (Command Prompt / PowerShell):
+    copy .env.example .env
+
+Di macOS / Linux / Git Bash:
+    cp .env.example .env
+
+
+Langkah 4: Generate Application Key Laravel
+-------------------------------------------
+    php artisan key:generate
+
+
+Langkah 5: Konfigurasi Database (Pilih Salah Satu: SQLite atau MySQL)
+---------------------------------------------------------------------
+[OPSI A — Menggunakan SQLite (Paling Cepat, Tanpa Install MySQL)]
+1. Buat file database kosong:
+   - Windows PowerShell : New-Item -Path database\database.sqlite -ItemType File -Force
+   - macOS / Linux      : touch database/database.sqlite
+2. Buka file .env, lalu atur bagian database menjadi:
+   DB_CONNECTION=sqlite
+   # (Hapus atau beri tanda # pada DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD)
+
+[OPSI B — Menggunakan MySQL (Laragon / XAMPP)]
+1. Nyalakan service MySQL di Laragon atau XAMPP.
+2. Buat database baru bernama: biotrace_cargo (via phpMyAdmin atau CLI).
+3. Buka file .env, lalu sesuaikan:
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=biotrace_cargo
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+
+Langkah 6: Migrasi Tabel & Seeding Data Awal
+--------------------------------------------
+Jalankan perintah berikut untuk membuat seluruh 9 tabel database sekaligus
+mengisi data demo (pengguna, carrier, lokasi hub, pengiriman, dan insiden):
+
+    php artisan migrate --seed
+
+
+Langkah 7: Menjalankan Server Aplikasi Lokal
+--------------------------------------------
+    php artisan serve
+
+Buka browser dan akses:
+    http://127.0.0.1:8000
+
+
+--------------------------------------------------------------------------------
+3. AKUN DEMO UNTUK PENGUJIAN (LOGIN)
+--------------------------------------------------------------------------------
+Halaman Login: http://127.0.0.1:8000/login
+(Tersedia juga tombol Quick Login langsung di halaman login.)
+
+1. Administrator (Akses Penuh, Laporan Manajemen, User & Audit Log):
+   - Email    : admin@biotrace.io
+   - Password : password
+
+2. Logistics Operator (Tugas Lapangan, Checkpoint Suhu, Update Status/ETA):
+   - Email    : operator@biotrace.io
+   - Password : password
+
+3. Customer / Rumah Sakit (Pantau Kiriman Instansi Sendiri):
+   - Email    : rscm.lab@biotrace.io
+   - Password : password
+
+
+--------------------------------------------------------------------------------
+4. MENJALANKAN PENGUJIAN OTOMATIS (AUTOMATED TEST)
+--------------------------------------------------------------------------------
+Aplikasi dilengkapi unit test dan feature test (PHPUnit) menggunakan SQLite
+in-memory (:memory:) sebagaimana dikonfigurasi pada phpunit.xml.
+
+Jalankan dengan perintah:
+    php artisan test
+
+
+--------------------------------------------------------------------------------
+5. PENGUJIAN REST API (POSTMAN)
+--------------------------------------------------------------------------------
+File koleksi Postman tersedia pada root repository:
+    BioTrace_Cargo_Postman_Collection.json
+
+Import file tersebut ke aplikasi Postman, lalu jalankan request
+"Auth - Login (Get Sanctum Token)" untuk memperoleh Bearer Token sebelum
+menguji endpoint API yang dilindungi Sanctum (/api/shipments, dll).
+
+================================================================================
