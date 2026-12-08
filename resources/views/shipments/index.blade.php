@@ -14,10 +14,12 @@
         </div>
         @if(!Auth::user()->isCustomer())
         <div class="flex items-center gap-2.5">
+            @if(Auth::user()->isAdmin())
             <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
                 <i data-lucide="file-bar-chart-2" class="w-4 h-4 text-rose-500"></i>
                 <span>Laporan Manajemen</span>
             </a>
+            @endif
             <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-105 shadow-md shadow-rose-200 transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Registrasi Pengiriman Baru</span>

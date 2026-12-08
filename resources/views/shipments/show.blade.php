@@ -7,7 +7,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200">
         <div>
             <div class="flex items-center space-x-3">
-                <a href="{{ route('shipments.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-900">&larr; Back to Shipments</a>
+                <a href="{{ route('shipments.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-900">&larr; Kembali ke Daftar Pengiriman</a>
                 <span class="text-slate-300">/</span>
                 <span class="text-xs font-mono font-bold text-emerald-600">{{ $shipment->shipment_number }}</span>
             </div>
@@ -21,11 +21,11 @@
                 </span>
                 @if($shipment->is_delayed)
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 animate-pulse">
-                    ⚠️ Delayed +{{ $shipment->delay_hours }}h ({{ $shipment->delay_severity }} Severity)
+                    Terlambat +{{ $shipment->delay_hours }}j (Tingkat {{ $shipment->delay_severity }})
                 </span>
                 @else
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
-                    ✅ On Schedule
+                    Tepat Jadwal
                 </span>
                 @endif
             </div>
@@ -36,22 +36,22 @@
         <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
             <!-- Add Tracking Event Modal Trigger -->
             <button onclick="document.getElementById('modal-event').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
-                + Log Tracking Event
+                + Catat Titik Kontrol
             </button>
 
             <!-- Transition Status Trigger -->
             <button onclick="document.getElementById('modal-status').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition">
-                Advance Status
+                Perbarui Status
             </button>
 
             <!-- Update ETA Trigger -->
             <button onclick="document.getElementById('modal-eta').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                Adjust ETA
+                Sesuaikan ETA
             </button>
 
             <!-- Raise Exception Trigger -->
             <button onclick="document.getElementById('modal-exception').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
-                🚨 Flag Exception
+                Laporkan Pengecualian
             </button>
         </div>
         @endif
@@ -65,30 +65,30 @@
                 <span class="text-2xl">🚨</span>
                 <div>
                     <h3 class="text-sm font-bold uppercase tracking-wide text-rose-800">
-                        Active Cold-Chain Exception Detected
+                        Pengecualian Rantai Dingin Aktif Terdeteksi
                     </h3>
                     @foreach($shipment->openExceptions as $ex)
                     <div class="mt-2 text-xs bg-white/70 p-3 rounded-xl border border-rose-100">
                         <div class="flex items-center space-x-2 font-semibold">
                             <span class="px-2 py-0.5 rounded bg-rose-200 text-rose-900 font-mono">{{ $ex->exception_type }}</span>
-                            <span>Severity: {{ $ex->severity }}</span>
-                            <span class="text-slate-400">• Detected {{ $ex->detected_at->format('d M Y, H:i') }}</span>
+                            <span>Tingkat: {{ $ex->severity }}</span>
+                            <span class="text-slate-400">• Terdeteksi {{ $ex->detected_at->format('d M Y, H:i') }}</span>
                         </div>
                         <p class="mt-1 text-slate-700">{{ $ex->description }}</p>
                         @if($ex->resolution_notes)
-                        <p class="mt-1 text-emerald-700 font-medium">Resolution in progress: {{ $ex->resolution_notes }}</p>
+                        <p class="mt-1 text-emerald-700 font-medium">Penanganan berlangsung: {{ $ex->resolution_notes }}</p>
                         @endif
                         
                         @if(!Auth::user()->isCustomer())
                         <form action="{{ route('exceptions.update', $ex) }}" method="POST" class="mt-2 flex items-center space-x-2">
                             @csrf
                             @method('PATCH')
-                            <input type="text" name="resolution_notes" placeholder="Update resolution notes..." class="text-xs rounded-lg border border-slate-300 px-2.5 py-1 flex-1">
+                            <input type="text" name="resolution_notes" placeholder="Perbarui catatan penanganan..." class="text-xs rounded-lg border border-slate-300 px-2.5 py-1 flex-1">
                             <select name="status" class="text-xs rounded-lg border border-slate-300 px-2 py-1">
                                 <option value="INVESTIGATING" {{ $ex->status === 'INVESTIGATING' ? 'selected' : '' }}>INVESTIGATING</option>
                                 <option value="RESOLVED">RESOLVED</option>
                             </select>
-                            <button type="submit" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">Update</button>
+                            <button type="submit" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">Simpan</button>
                         </form>
                         @endif
                     </div>
@@ -107,8 +107,8 @@
             
             <!-- Biospecimen Details -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Biological Cargo Spec</span>
-                <h3 class="text-base font-bold text-slate-900 mt-1">Preserved Specimen Items</h3>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Spesifikasi Kargo Biologis</span>
+                <h3 class="text-base font-bold text-slate-900 mt-1">Detail Spesimen Terjaga</h3>
 
                 @foreach($shipment->items as $item)
                 <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
@@ -119,8 +119,8 @@
                         </span>
                     </div>
                     <p class="text-sm font-semibold text-slate-900 mt-1">{{ $item->specimen_type }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Quantity: <strong class="text-slate-800">{{ $item->quantity_vials }} vials</strong></p>
-                    <p class="text-xs text-slate-500 mt-0.5">Target Storage: <strong class="text-cyan-700 font-mono">{{ $item->required_temp_celsius }}°C</strong></p>
+                    <p class="text-xs text-slate-500 mt-0.5">Jumlah: <strong class="text-slate-800">{{ $item->quantity_vials }} vial</strong></p>
+                    <p class="text-xs text-slate-500 mt-0.5">Target Suhu: <strong class="text-cyan-700 font-mono">{{ $item->required_temp_celsius }}°C</strong></p>
                     @if($item->storage_instructions)
                     <div class="mt-2 text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200/60">
                         {{ $item->storage_instructions }}
@@ -131,19 +131,19 @@
 
                 <div class="mt-4 pt-4 border-t border-slate-100 text-xs space-y-2">
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Preservation Class:</span>
+                        <span class="text-slate-400">Kelas Penyimpanan:</span>
                         <span class="font-bold text-slate-800">{{ $shipment->storage_temp }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Total Weight:</span>
-                        <span class="font-semibold text-slate-800">{{ $shipment->total_weight_kg }} kg (incl. coolant)</span>
+                        <span class="text-slate-400">Berat Total:</span>
+                        <span class="font-semibold text-slate-800">{{ $shipment->total_weight_kg }} kg (termasuk pendingin)</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Courier Partner:</span>
-                        <span class="font-semibold text-slate-800">{{ $shipment->carrier->name ?? 'Dedicated Courier' }}</span>
+                        <span class="text-slate-400">Mitra Kurir:</span>
+                        <span class="font-semibold text-slate-800">{{ $shipment->carrier->name ?? 'Kurir Khusus' }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Client Organization:</span>
+                        <span class="text-slate-400">Instansi Klien:</span>
                         <span class="font-semibold text-slate-800">{{ $shipment->customer->organization ?? $shipment->customer->name }}</span>
                     </div>
                 </div>
@@ -151,23 +151,23 @@
 
             <!-- Lane Nodes -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Transit Corridor</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Koridor Transit</span>
                 <div class="mt-3 space-y-4">
                     <div>
-                        <span class="text-xs font-semibold text-slate-400 uppercase">Origin Facility</span>
+                        <span class="text-xs font-semibold text-slate-400 uppercase">Fasilitas Asal</span>
                         <p class="text-sm font-bold text-slate-900">{{ $shipment->origin->facility_name }}</p>
                         <p class="text-xs text-slate-500">{{ $shipment->origin->city }}, {{ $shipment->origin->country }}</p>
                     </div>
                     <div class="border-l-2 border-dashed border-emerald-300 pl-3 ml-2 text-xs text-slate-400 py-1">
-                        Cold-Chain Handover Lane
+                        Jalur Serah Terima Rantai Dingin
                     </div>
                     <div>
-                        <span class="text-xs font-semibold text-slate-400 uppercase">Destination Facility</span>
+                        <span class="text-xs font-semibold text-slate-400 uppercase">Fasilitas Tujuan</span>
                         <p class="text-sm font-bold text-slate-900">{{ $shipment->destination->facility_name }}</p>
                         <p class="text-xs text-slate-500">{{ $shipment->destination->city }}, {{ $shipment->destination->country }}</p>
                         @if($destinationWeather)
                         <div class="mt-2 inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 text-[11px] font-medium border border-sky-100">
-                            🌤️ Dest. Weather: {{ $destinationWeather['temperature_celsius'] }}°C, {{ $destinationWeather['humidity_pct'] }}% Humidity
+                            Cuaca Tujuan: {{ $destinationWeather['temperature_celsius'] }}°C, Kelembapan {{ $destinationWeather['humidity_pct'] }}%
                         </div>
                         @endif
                     </div>

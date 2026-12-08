@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\DashboardController;
@@ -37,24 +39,36 @@ Route::middleware('auth')->group(function () {
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
     Route::get('/dashboard/tracking-latest', [\App\Http\Controllers\Api\TrackingController::class, 'latest'])->name('dashboard.tracking.latest');
 
-    // Shipments
-    Route::resource('shipments', ShipmentController::class)->except(['edit', 'update']);
-    Route::post('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])->name('shipments.status');
-    Route::post('/shipments/{shipment}/eta', [ShipmentController::class, 'updateEta'])->name('shipments.eta');
-    Route::post('/shipments/{shipment}/tracking', [TrackingEventController::class, 'store'])->name('shipments.tracking.store');
-    Route::post('/shipments/{shipment}/exceptions', [ExceptionController::class, 'store'])->name('shipments.exceptions.store');
+    // Shipments (baca bersama sesuai scope role; mutasi hanya ADMIN & OPERATOR)
+    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::middleware('role:ADMIN,OPERATOR')->group(function () {
+        Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
+        Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
+        Route::post('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])->name('shipments.status');
+        Route::post('/shipments/{shipment}/eta', [ShipmentController::class, 'updateEta'])->name('shipments.eta');
+        Route::post('/shipments/{shipment}/tracking', [TrackingEventController::class, 'store'])->name('shipments.tracking.store');
+        Route::post('/shipments/{shipment}/exceptions', [ExceptionController::class, 'store'])->name('shipments.exceptions.store');
+        Route::patch('/exceptions/{exception}', [ExceptionController::class, 'update'])->name('exceptions.update');
+    });
+    Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
 
-    // Exceptions
+    // Exceptions (baca bersama sesuai scope role)
     Route::get('/exceptions', [ExceptionController::class, 'index'])->name('exceptions.index');
-    Route::patch('/exceptions/{exception}', [ExceptionController::class, 'update'])->name('exceptions.update');
 
-    // Management Reports
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+    // Khusus Administrator (Laporan, Infrastruktur, Manajemen Pengguna & Audit Log)
+    Route::middleware('role:ADMIN')->group(function () {
+        Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 
-    // Master Data
-    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
-    Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
-    Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
-    Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
+        Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+        Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
+        Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
+        Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
+
+        Route::get('/admin/users', [UserManagementController::class, 'index'])->name('admin.users.index');
+        Route::post('/admin/users', [UserManagementController::class, 'store'])->name('admin.users.store');
+        Route::patch('/admin/users/{user}/role', [UserManagementController::class, 'updateRole'])->name('admin.users.role');
+        Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
+    });
 });

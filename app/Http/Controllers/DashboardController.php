@@ -74,12 +74,16 @@ class DashboardController extends Controller
 
         $avgDelayRate = $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0.0;
 
-        // Recent Shipments table (matching bottom table in reference UI)
-        $recentShipments = (clone $query)
-            ->with(['customer', 'carrier', 'origin', 'destination', 'items', 'latestTrackingEvent', 'openExceptions'])
-            ->latest()
-            ->take(8)
-            ->get();
+        // Recent Shipments table (Operator prioritizes active/delayed shipments at the top)
+        $recentQuery = (clone $query)
+            ->with(['customer', 'carrier', 'origin', 'destination', 'items', 'latestTrackingEvent', 'openExceptions']);
+
+        if ($user->isOperator()) {
+            $recentQuery->orderByRaw("CASE WHEN status NOT IN ('DELIVERED', 'CANCELLED') THEN 0 ELSE 1 END")
+                ->orderByDesc('is_delayed');
+        }
+
+        $recentShipments = $recentQuery->latest()->take(8)->get();
 
         $activeShipments = $recentShipments->take(6);
 
@@ -105,7 +109,7 @@ class DashboardController extends Controller
                 ->whereIn('status', ['REGISTERED', 'CRYOPACKED', 'PICKED_UP', 'IN_TRANSIT', 'CUSTOMS_HOLD', 'OUT_FOR_DELIVERY'])
                 ->orderByDesc('is_delayed')
                 ->latest()
-                ->take(5)
+                ->take(8)
                 ->get()
             : collect();
 

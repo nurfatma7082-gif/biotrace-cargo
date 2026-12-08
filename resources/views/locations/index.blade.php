@@ -1,19 +1,19 @@
-@extends('layouts.app', ['title' => 'Facilities & Nodes'])
+@extends('layouts.app', ['title' => 'Fasilitas & Node Hub'])
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
     
-    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-5 border-b border-rose-200/70">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                Clinical Facilities & Airport Hub Nodes
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">
+                Fasilitas Klinis &amp; Node Hub Bandara
             </h1>
-            <p class="mt-1 text-sm text-slate-500">
-                Origin laboratories, coolport transit hubs, and biobank destinations with GPS coordinates.
+            <p class="mt-1 text-sm text-slate-600">
+                Laboratorium asal, hub transit rantai dingin (coolport), dan biobank tujuan beserta koordinat GPS.
             </p>
         </div>
-        <button onclick="document.getElementById('modal-location').classList.remove('hidden')" class="mt-4 md:mt-0 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition">
-            + Register Facility
+        <button onclick="document.getElementById('modal-location').classList.remove('hidden')" class="mt-4 md:mt-0 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition">
+            + Daftarkan Fasilitas
         </button>
     </div>
 

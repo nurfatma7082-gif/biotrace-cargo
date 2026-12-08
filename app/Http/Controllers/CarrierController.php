@@ -7,14 +7,17 @@ use Illuminate\Http\Request;
 
 class CarrierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        abort_unless($request->user()?->isAdmin(), 403, 'Hanya Administrator yang dapat mengakses manajemen carrier.');
+
         $carriers = Carrier::withCount('shipments')->get();
         return view('carriers.index', compact('carriers'));
     }
 
     public function store(Request $request)
     {
+        abort_unless($request->user()?->isAdmin(), 403, 'Hanya Administrator yang dapat menambahkan carrier.');
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:20', 'unique:carriers,code'],
@@ -28,7 +31,7 @@ class CarrierController extends Controller
 
         Carrier::create($validated);
 
-        return back()->with('success', 'Medical carrier added successfully.');
+        return back()->with('success', 'Carrier medis bersertifikat berhasil ditambahkan.');
     }
 }
 

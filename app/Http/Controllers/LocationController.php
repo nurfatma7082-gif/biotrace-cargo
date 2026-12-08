@@ -7,14 +7,17 @@ use Illuminate\Http\Request;
 
 class LocationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        abort_unless($request->user()?->isAdmin(), 403, 'Hanya Administrator yang dapat mengakses manajemen fasilitas.');
+
         $locations = Location::withCount(['outboundShipments', 'inboundShipments'])->get();
         return view('locations.index', compact('locations'));
     }
 
     public function store(Request $request)
     {
+        abort_unless($request->user()?->isAdmin(), 403, 'Hanya Administrator yang dapat mendaftarkan fasilitas.');
         $validated = $request->validate([
             'facility_name' => ['required', 'string', 'max:255'],
             'facility_code' => ['required', 'string', 'max:30', 'unique:locations,facility_code'],
@@ -27,7 +30,7 @@ class LocationController extends Controller
 
         Location::create($validated);
 
-        return back()->with('success', 'Medical facility / transit node registered.');
+        return back()->with('success', 'Fasilitas medis / node hub transit berhasil didaftarkan.');
     }
 }
 
